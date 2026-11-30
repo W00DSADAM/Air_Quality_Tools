@@ -82,6 +82,7 @@
     <p><input id="mmhg" type="number" oninput="fromPressure('mmhg')"> mmHg</p>
     <p><input id="mbar" type="number" oninput="fromPressure('mbar')"> mbar</p>
     <p><input id="psia" type="number" oninput="fromPressure('psia')"> psia</p>
+    <p class="note" id="pressMsg"></p>
       </div>
       <div class="card">
     <h2>Wind Speed</h2>
@@ -106,6 +107,7 @@
     <p><input id="flowP" type="number" oninput="recalcFlow()"> mmHg ambient pressure</p>
     <p><input id="alpm" type="number" oninput="fromAlpm()"> LPM (actual)</p>
     <p><input id="slpm" type="number" oninput="fromSlpm()"> SLPM (standard)</p>
+    <p class="note" id"flowMsg"></p>
       </div>
     </div>
       <div class="card" style="margin-top: 16px;">
@@ -136,9 +138,15 @@
    //Convert any pressure box to all the others
    function fromPressure(unit) {
      var text = document.getElementById(unit).value;
+     var msg = document.getElementById("pressMsg");
+     msg.textContent = "";
+     var negative = text != "" && parseFloat(text) < 0;
+     if (negative) {
+       msg.textContent = "Pressure can't be negative";
+     }
      for (var other in mbarPer) {
        if (other != unit) {
-         if (text == "") {
+         if (text == "" || negative) {
            document.getElementById(other).value = "";
          } else {
            var mbar = parseFloat(text) *mbarPer[unit];
@@ -269,14 +277,26 @@
        fromSlpm();
      }
    }
-
+   // Checks the flow card's temperature and pressure
+   // Returns a message, or "" if both ar OK.
+   function flowProblem(t, p) {
+     if (t != "" && parseFloat(t) <= MIN_C) {
+       return "Temperature must be above absolute zero (-273.15 °C)";
+     }
+     if (p != "" && parseFloat(p) <= 0) {
+       return "Pressure must be above 0 mmHg";
+     }
+     return "";
+   }
    // Actual LPM to standard SLPM
    function fromAlpm() {
      lastFlow = "alpm";
      var t = document.getElementById("flowT").value;
      var p = document.getElementById("flowP").value;
      var q = document.getElementById("alpm").value;
-     if (t == "" || p == "" || q == "" || parseFloat(t) <= MIN_C) {
+     var problem = flowProblem(t, p);
+     document.getElementById("flowMsg").textContent = problem;
+     if (t == "" || p == "" || q == "" || problem != "") {
        document.getElementById("slpm").value = "";
      } else {
        var tK = parseFloat(t) + 273.15;
@@ -291,7 +311,9 @@
      var t = document.getElementById("flowT").value;
      var p = document.getElementById("flowP").value;
      var q = document.getElementById("slpm").value;
-     if (t == "" || p == "" || q == "" || parseFloat(t) <= MIN_C) {
+     var problem = flowProblem(t, p);
+     document.getElementById("flowMsg").textContent = problem;
+     if (t == "" || p == "" || q == "" || problem != "") {
        document.getElementById("alpm").value = "";
      } else {
        var tK = parseFloat(t) + 273.15;
