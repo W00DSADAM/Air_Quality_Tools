@@ -1,5 +1,5 @@
 AIR QUALITY TOOLS - USER GUIDE
-Version 1.1 - November 25, 2026
+Version 1.2 - December 1, 2026
 Site: https://w00dsadam.github.io/Air_Quality_Tools/
 Maintained by: Adam Woods
 
@@ -16,6 +16,7 @@ CONTENTS
   2. NowCast Calculator
   3. AQI Calculator
   4. Unit Conversion Calculator
+  4a. Air Quality Map
   5. Use cases
   6. How the tools were tested
   7. Test cases and results
@@ -39,6 +40,7 @@ Convert solar radiation, flow, pressure, wind or          Units
 temperature units
 Convert a sampler flow between actual and standard        Units
 conditions
+See live monitor readings across Idaho                    Map (Idaho DEQ)
 
 ==============================================================================
 2. NOWCAST CALCULATOR (NOWCAST.HTML)
@@ -194,6 +196,24 @@ Actual/standard flow    LPM, SLPM                 2 decimals
   - Temperatures below absolute zero (-273.15 C / -459.67 F) show a
     message instead of converting. The flow card shows no result at or
     below absolute zero.
+  - Negative pressures show a message instead of converting (0 is allowed:
+    a perfect vacuum). The flow card needs a pressure above 0 mmHg and
+    explains why if it can't give a result.
+
+==============================================================================
+4a. AIR QUALITY MAP (MAP.HTML)
+==============================================================================
+
+Shows Idaho DEQ's real-time air monitoring map inside the site. The map,
+its readings and its buttons belong to Idaho DEQ and update live; this
+site only displays it.
+
+  - On a computer, the map appears on the page. Click a monitor for its
+    reading; use the PM10, PM2.5 and Ozone buttons to switch pollutants.
+  - On a phone, tap Open the live map. Phone browsers block the map from
+    loading inside another page, so it opens in its own tab.
+  - The map is not covered by this site's test cases. It is DEQ's live
+    data, not a calculation done here.
 
 ==============================================================================
 5. USE CASES
@@ -259,8 +279,8 @@ Tool          Cases     Passed
 ------------  --------  --------
 AQI           78        78
 NowCast       13        13
-Units         55        55
-Total         146       146
+Units         63        63
+Total         154       154
 
 Test date: November 25, 2026. To re-test by hand, type any input below into
 the live page and compare.
@@ -494,16 +514,24 @@ Pressure
 
 Input                               Expected            Actual              Result
 ----------------------------------  ------------------  ------------------  ------
-760 mmHg -> mbar [Standard           1013.3              1013.3              PASS
+760 mmHg -> mbar [Standard          1013.3              1013.3              PASS
 atmosphere]
-760 mmHg -> psia [Standard           14.696              14.696              PASS
+760 mmHg -> psia [Standard          14.696              14.696              PASS
 atmosphere]
-1000 mbar -> mmHg                    750.1               750.1               PASS
-1000 mbar -> psia                    14.504              14.504              PASS
-14.7 psia -> mmHg                    760.2               760.2               PASS
-14.7 psia -> mbar                    1013.5              1013.5              PASS
-630 mmHg -> mbar                     839.9               839.9               PASS
-630 mmHg -> psia                     12.182              12.182              PASS
+1000 mbar -> mmHg                   750.1               750.1               PASS
+1000 mbar -> psia                   14.504              14.504              PASS
+14.7 psia -> mmHg                   760.2               760.2               PASS
+14.7 psia -> mbar                   1013.5              1013.5              PASS
+630 mmHg -> mbar                    839.9               839.9               PASS
+630 mmHg -> psia                    12.182              12.182              PASS
+-5 mmHg -> mbar, psia [Negative     mbar (blank), psia  mbar (blank), psia  PASS
+pressure blocked]                   (blank) | Pressure  (blank) | Pressure
+                                    can't be negative   can't be negative
+0 mmHg -> mbar, psia [0 is a        mbar 0, psia 0      mbar 0, psia 0      PASS
+perfect vacuum, still converts]
+-1 psia -> mmHg, mbar [Negative     mmHg (blank), mbar  mmHg (blank), mbar  PASS
+pressure blocked]                   (blank) | Pressure  (blank) | Pressure
+                                    can't be negative   can't be negative
 
 Wind speed
 
@@ -570,13 +598,13 @@ Actual / standard flow
 
 Input                               Expected            Actual              Result
 ----------------------------------  ------------------  ------------------  ------
-16.67 LPM actual at 25 C, 760      16.67               16.67               PASS
-mmHg -> SLPM [At standard
-conditions, actual = standard]
-16.67 LPM actual at 0 C, 760 mmHg  18.2                18.2                PASS
+16.67 LPM actual at 25 C, 760 mmHg  16.67               16.67               PASS
+-> SLPM [At standard conditions,
+actual = standard]
+16.67 LPM actual at 0 C, 760 mmHg   18.2                18.2                PASS
 -> SLPM
-16.67 LPM actual at 35 C, 630      13.37               13.37               PASS
-mmHg -> SLPM
+16.67 LPM actual at 35 C, 630 mmHg  13.37               13.37               PASS
+-> SLPM
 13.25 SLPM at 35 C, 630 mmHg ->     16.52               16.52               PASS
 actual LPM
 5 LPM actual at -10 C, 700 mmHg ->  5.22                5.22                PASS
@@ -587,13 +615,26 @@ zero: no result]
 16.67 LPM actual at -300 C, 760     (blank)             (blank)             PASS
 mmHg -> SLPM [At or below absolute
 zero: no result]
-Change temperature from 25 to 0 C  18.2                18.2                PASS
+16.67 LPM actual at 25 C, 0 mmHg    (blank) | Pressure  (blank) | Pressure  PASS
+-> SLPM [Zero pressure blocked]     must be above 0     must be above 0
+                                    mmHg                mmHg
+16.67 LPM actual at 25 C, -10 mmHg  (blank) | Pressure  (blank) | Pressure  PASS
+-> SLPM [Negative pressure          must be above 0     must be above 0
+blocked]                            mmHg                mmHg
+16.67 SLPM at 25 C, 0 mmHg ->       (blank) | Pressure  (blank) | Pressure  PASS
+actual LPM [Would divide by zero]   must be above 0     must be above 0
+                                    mmHg                mmHg
+16.67 LPM actual at -300 C, 760     (blank) |           (blank) |           PASS
+mmHg -> SLPM (message) [Explains    Temperature must    Temperature must
+why the box is blank]               be above absolute   be above absolute
+                                    zero (-273.15 C)    zero (-273.15 C)
+Fix pressure from 0 to 760 mmHg     16.67               16.67               PASS
+after entering 16.67 LPM at 25 C
+[Message clears, result appears]
+Change temperature from 25 to 0 C   18.2                18.2                PASS
 after entering 16.67 LPM
 [Recalculates the last direction
 used]
-
-For NowCast, Expected and Actual show the AQI and the truncated NowCast in
-ug/m3. A dash means no result, because the 2-of-3 rule was not met.
 
 ==============================================================================
 8. LIMITS
@@ -638,4 +679,7 @@ Nov 2026    Documentation and test results added.
 Nov 2026    Version 1.1. Units: temperatures below absolute zero now show a
             message instead of converting; flow card blocked at or below
             absolute zero. 7 tests added (146 total).
+Dec 2026    Version 1.2. Units: negative pressures blocked; flow card needs
+            pressure above 0 and explains blank results. Added the Air
+            Quality Map page (Idaho DEQ). 8 tests added (154 total).
 
