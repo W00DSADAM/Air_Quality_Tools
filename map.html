@@ -39,6 +39,24 @@
     a {
       color: #6cb4ee;
     }
+    .map-btn {
+      display: none;
+      text-align: center;
+      background: #1a4d7a;
+      color: white;
+      padding: 14px;
+      border-radius: 8px;
+      font-weight: 700;
+      text-decoration: none;
+    }
+    @media (max-width: 700px) {
+      iframe {
+        display: none;
+      }
+      .map-btn {
+        display: block;
+      }
+    }
   </style>
 </head>
 <body>
@@ -52,6 +70,7 @@
   <h1>Real-Time Air Monitoring</h1>
   <p class="lede">Live monitor readings from the Idaho Department of Environmental Quality.</p>
   <div class="card">
+    <a class="map-btn" href="https://airquality.deq.idaho.gov/home/map" target="_blank" rel="noopener">Open the live map</a>
     <iframe src="https://airquality.deq.idaho.gov/home/map"
       title="Idaho DEQ real-time air monitoring map"
       loading="lazy"></iframe>
