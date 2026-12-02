@@ -24,6 +24,11 @@
       border: 1px solid #2e2e2e;
       border-radius: 10px;
       padding: 16px 20px;
+      margin-bottom: 20px;
+    .card h2 { 
+      margin-top: 0;
+      color: #6cb4ee;
+    }
     }
     iframe {
       width: 100%;
@@ -68,8 +73,9 @@
     <a href="map.html" aria-current="page">Map</a>
   </nav>
   <h1>Real-Time Air Monitoring</h1>
-  <p class="lede">Live monitor readings from the Idaho Department of Environmental Quality.</p>
+  <p class="lede">Live monitor readings from the Idaho DEQ and camera views from AlertWest.</p>
   <div class="card">
+  <h2>Idaho DEQ Air Monitoring</h2>
     <a class="map-btn" href="https://airquality.deq.idaho.gov/home/map" target="_blank" rel="noopener">Open the live map</a>
     <iframe src="https://airquality.deq.idaho.gov/home/map"
       title="Idaho DEQ real-time air monitoring map"
@@ -77,5 +83,13 @@
   <p class="note">Source: Idaho DEQ.
     <a href="https://airquality.deq.idaho.gov/home/map" target="_blank" rel="noopener">Open the full map in a new tab</a>.</p>
   </div>
+  <div class="card">
+    <h2>ALERTWest Camera: Pocatello/Chubbuck</h2>
+    <a class="map-btn" href="https://alertidaho.live/cam-console/15835" target="_blank" rel="noopener">Open the live camera</a>
+    <iframe src="https://alertidaho.live/cam-console/15835"
+      tile="ALERTWest live wildfire camera, Peak near Pocatello"
+      loading="lazy"></iframe>
+    <p class="note">Source: ALERT Idaho / ALERTWest.
+      <a href="https://alertidaho.live/cam-console/15835" target="_blank" rel="noopener">Open the camera in a new tab</a>.</p>
 </body>
 </html>
