@@ -206,7 +206,7 @@ Actual/standard flow    LPM, SLPM                 2 decimals
 
 Shows Idaho DEQ's real-time air monitoring map inside the site. The map,
 its readings and its buttons belong to Idaho DEQ and update live; this
-site only displays it.
+site only displays it. The map page also shows the ALERTWest camera system. 
 
   - On a computer, the map appears on the page. Click a monitor for its
     reading; use the PM10, PM2.5 and Ozone buttons to switch pollutants.
