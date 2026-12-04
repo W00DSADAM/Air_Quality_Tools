@@ -66,6 +66,7 @@
     .unhealthy { background: #ff0000; color: white; }
     .very      { background: #8f3f97; color: white; }
     .hazardous { background: #7e0023; color: white; }
+    .skipped   { background: #3a3a3a; color: #e6e6e6; }
     .small-aqi {
       margin-left: 10px;
       padding: 2px 10px;
@@ -253,17 +254,24 @@
       for (var i = 0; i < table.length; i++) {
         var r = table[i];
         if (aqi >= r[2] && aqi <= r[3]) {
-          var low = null;
+         var low = null;
           var high = null;
+          var below = null;   // last reading under this AQI: [concentration, AQI]
+          var above = null;   // first reading over this AQI: [concentration, AQI]
           for (var k = Math.round(r[0] * f); k <= Math.round(r[1] * f); k++) {
             var c = k / f;
-            if (formula(c, r) == aqi) {
+            var result = formula(c, r);
+            if (result == aqi) {
               if (low == null) { low = c; }
               high = c;
+            } else if (result < aqi) {
+              below = [c, result];
+            } else if (above == null) {
+              above = [c, result];
             }
           }
-          if (low == null) { return "skipped"; }
-          return [low, high];
+          if (low == null) { return ["skipped", below, above]; }
+          return [low, high]; 
         }
       }
       return null;
@@ -310,9 +318,13 @@
 
         if (range == null) {
           box.textContent = "Not used";
-        } else if (range == "skipped") {
+        } else if (range[0] == "skipped") {
+          var b = range[1];
+          var a = range[2];
           box.textContent = "No exact match";
-       } else {
+          badge.textContent = b[0].toFixed(p[2]) + " → " + b[1] + "  ·  " + a[0].toFixed(p[2]) + " → " + a[1];
+          badge.className = "small-aqi skipped";
+        } else {
           var low = range[0].toFixed(p[2]);
           var high = range[1].toFixed(p[2]);
           box.textContent = aqi;
