@@ -145,29 +145,97 @@
       <div class="row"><span class="name">SO2 (1-hr)(ppb):</span><div class="box" id="so2_1hr"></div><span class="small-aqi" id="badge-so2_1hr"></span></div>
       <div class="row"><span class="name">SO2 (24-hr)(ppb):</span><div class="box" id="so2_24hr"></div><span class="small-aqi" id="badge-so2_24hr"></span></div>
     </div>
-    <script>
-    //Categories: [top AQI, class, name]
+     <script>
+    // Breakpoints: [C_lo, C_hi, AQI_lo, AQI_hi]
+    var pm25 = [               // 24-hour, ug/m3
+      [0.0, 9.0, 0, 50],
+      [9.1, 35.4, 51, 100],
+      [35.5, 55.4, 101, 150],
+      [55.5, 125.4, 151, 200],
+      [125.5, 225.4, 201, 300],
+      [225.5, 325.4, 301, 500],
+    ];
+    var pm10 = [        // 24-hour, ug/m3
+      [0,   54,  0,   50],
+      [55,  154, 51,  100],
+      [155, 254, 101, 150],
+      [255, 354, 151, 200],
+      [355, 424, 201, 300],
+      [425, 604, 301, 500],
+    ];
+    var ozone = [   // 8-hour, ppb
+      [0,   54,  0,   50],
+      [55,  70,  51,  100],
+      [71,  85,  101, 150],
+      [86,  105, 151, 200],
+      [106, 200, 201, 300],
+    ];
+    var so2 = [  // 1-hour, ppb
+      [0,   35,  0,   50],
+      [36,  75,  51,  100],
+      [76,  185, 101, 150],
+      [186, 304, 151, 200],
+    ];
+    var ozone1 = [ // 1-hour, ppb (starts at AQI 101)
+      [125, 164, 101, 150],
+      [165, 204, 151, 200],
+      [205, 404, 201, 300],
+      [405, 604, 301, 500],
+    ];
+    var so224 = [ // 24-hour, ppb (starts at AQI 201)
+      [305, 604,  201, 300],
+      [605, 1004, 301, 500],
+    ];
+
+    // Categories: [top AQI, class, name]
     var categories = [
-      [50, "good", "Good"],
-      [100, "moderate", "Moderate"],
-      [150, "usg", "Unhealthy for Sensitive Groups"],
+      [50,  "good",      "Good"],
+      [100, "moderate",  "Moderate"],
+      [150, "usg",       "Unhealthy for Sensitive Groups"],
       [200, "unhealthy", "Unhealthy"],
-      [300, "very", "Very Unhealthy"],
+      [300, "very",      "Very Unhealthy"],
       [500, "hazardous", "Hazardous"],
-     ];
+    ];
+
+    // The EPA formula for one row of a table
+    function formula(c, r) {
+      return Math.round((r[3] - r[2]) / (r[1] - r[0]) * (c - r[0]) + r[2]);
+    }
+
+    // Find the category row [top AQI, class, name] for an AQI
+    function categoryFor(aqi) {
+      for (var i = 0; i < categories.length; i++) {
+        if (aqi <= categories[i][0]) {
+          return categories[i];
+        }
+      }
+      return categories[categories.length - 1];
+    }
+
+    // The pollutants: [box id, table, decimals]
+    var pollutants = [
+      ["pm25",     pm25,   1],
+      ["pm10",     pm10,   0],
+      ["o3_8hr",   ozone,  0],
+      ["o3_1hr",   ozone1, 0],
+      ["so2_1hr",  so2,    0],
+      ["so2_24hr", so224,  0],
+    ];
+
     // Build the color scale from the categories table
     var scale = document.getElementById("scale");
     var start = 0;
     for (var i = 0; i < categories.length; i++) {
       var segment = document.createElement("div");
       segment.className = categories[i][1];
-      segment.style.width = (categories[i][0] - start) / 5 + "%"; 
+      segment.style.width = (categories[i][0] - start) / 5 + "%";
       scale.appendChild(segment);
       start = categories[i][0];
     }
+
     // Tick numbers under the scale: 0, then the top of each category
     var stops = [0];
-    for (var i=0; i < categories.length; i++) {
+    for (var i = 0; i < categories.length; i++) {
       stops.push(categories[i][0]);
     }
     var ticks = document.getElementById("ticks");
@@ -176,7 +244,86 @@
       tick.textContent = stops[i];
       tick.style.left = stops[i] / 5 + "%";
       ticks.appendChild(tick);
-    }  
+    }
+     // Find every concentration in one table that gives exactly this AQI.
+    // Returns [lowest, highest], "skipped" if none land on it,
+    // or null if this table isn't used at this AQI.
+    function concentrationsFor(aqi, table, decimals) {
+      var f = Math.pow(10, decimals);   // 10 for PM2.5, 1 for whole numbers
+      for (var i = 0; i < table.length; i++) {
+        var r = table[i];
+        if (aqi >= r[2] && aqi <= r[3]) {
+          var low = null;
+          var high = null;
+          for (var k = Math.round(r[0] * f); k <= Math.round(r[1] * f); k++) {
+            var c = k / f;
+            if (formula(c, r) == aqi) {
+              if (low == null) { low = c; }
+              high = c;
+            }
+          }
+          if (low == null) { return "skipped"; }
+          return [low, high];
+        }
+      }
+      return null;
+    }
+     // Read the AQI box and fill in everything
+    function showAll() {
+      var text = document.getElementById("aqi").value.trim();
+      var aqi = Number(text);
+      var result = document.getElementById("result");
+      var category = document.getElementById("category");
+      var marker = document.getElementById("marker");
+
+      // Empty or bad input: clear everything
+      if (text == "" || isNaN(aqi) || aqi < 0 || aqi > 500 || aqi != Math.floor(aqi)) {
+        result.textContent = "";
+        result.className = "";
+        marker.style.display = "none";
+        category.textContent = (text == "") ? "" : "Enter a whole number from 0 to 500.";
+        for (var i = 0; i < pollutants.length; i++) {
+          document.getElementById(pollutants[i][0]).textContent = "";
+          document.getElementById("badge-" + pollutants[i][0]).textContent = "";
+          document.getElementById("badge-" + pollutants[i][0]).className = "small-aqi";
+        }
+        return;
+      }
+
+      // The big badge, category name, and arrow
+      var cat = categoryFor(aqi);
+      result.textContent = aqi;
+      result.className = cat[1];
+      category.textContent = cat[2];
+      marker.style.display = "block";
+      marker.style.left = aqi / 5 + "%";
+
+      // One row per pollutant
+      for (var i = 0; i < pollutants.length; i++) {
+        var p = pollutants[i];
+        var box = document.getElementById(p[0]);
+        var badge = document.getElementById("badge-" + p[0]);
+        var range = concentrationsFor(aqi, p[1], p[2]);
+
+        badge.className = "small-aqi";
+        badge.textContent = "";
+
+        if (range == null) {
+          box.textContent = "Not used";
+        } else if (range == "skipped") {
+          box.textContent = "No exact match";
+        } else {
+          var low = range[0].toFixed(p[2]);
+          var high = range[1].toFixed(p[2]);
+          box.textContent = (low == high) ? low : low + " – " + high;
+          badge.textContent = aqi;
+          badge.className = "small-aqi " + cat[1];
+        }
+      }
+    }
+
+    // Run showAll every time the AQI box changes
+    document.getElementById("aqi").oninput = showAll;
     </script>
   </body>
 </html>
