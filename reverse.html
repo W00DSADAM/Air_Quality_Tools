@@ -6,6 +6,7 @@
     <title>AQI to Concentration Calculator</title>
     <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
+    <link rel="icon" href="favicon.svg">
     <style>
       body {
         font-family: "Barlow", Arial, sans-serif;
@@ -39,7 +40,7 @@
         margin-bottom: 12px;
       }
       .row label,
-      .row span {
+      .row .name {
         width: 140px;
       }
       input,
@@ -53,6 +54,18 @@
         border-radius: 6px;
         font: inherit;
       }
+    #result {
+      font-size: 48px;
+      font-weight: bold;
+      padding: 4px 16px;
+      border-radius: 8px;
+    }
+    .good      { background: #00e400; color: black; }
+    .moderate  { background: #ffff00; color: black; }
+    .usg       { background: #ff7e00; color: black; }
+    .unhealthy { background: #ff0000; color: white; }
+    .very      { background: #8f3f97; color: white; }
+    .hazardous { background: #7e0023; color: white; }
     </style>
   </head>
   <body>
@@ -61,28 +74,68 @@
       <a href="nowcast.html">NowCast</a>
       <a href="aqi.html">AQI</a>
       <a href="units.html">Units</a>
+      <a href="map.html">Map</a>
       <a href="reverse.html" aria-current="page">AQI Reverse</a>
     </nav>
 
     <h1>AQI to Concentration</h1>
     <p class="intro">Enter an AQI value to see the concentration of each pollutant that produces it.</p>
-
     <div class="card">
       <h2>AQI</h2>
       <div class="row">
         <label for="aqi">AQI (0-500):</label>
         <input type="number" id="aqi" min="0" max="500">
       </div>
+    <p>AQI: <span id="result"></span></p>
+      <p id="category"></p>
+      <div id="scale-wrap">
+        <div id="scale"></div>
+        <div id="marker"></div>
+        <div id="ticks"></div>
+      </div>  
     </div>
 
     <div class="card">
       <h2>Concentration</h2>
-      <div class="row"><span>PM2.5 (µg/m³):</span><div class="box" id="pm25"></div></div>
-      <div class="row"><span>PM10 (µg/m³):</span><div class="box" id="pm10"></div></div>
-      <div class="row"><span>Ozone (8-hr)(ppb):</span><div class="box" id="o3_8hr"></div></div>
-      <div class="row"><span>Ozone (1-hr)(ppb):</span><div class="box" id="o3_1hr"></div></div>
-      <div class="row"><span>SO2 (1-hr)(ppb):</span><div class="box" id="so2_1hr"></div></div>
-      <div class="row"><span>SO2 (24-hr)(ppb):</span><div class="box" id="so2_24hr"></div></div>
+      <div class="row"><span class="name">PM2.5 (µg/m³):</span><div class="box" id="pm25"></div><span class="small-aqi" id="badge-pm25"></span></div>
+      <div class="row"><span class="name">PM10 (µg/m³):</span><div class="box" id="pm10"></div><span class="small-aqi" id="badge-pm10"></span></div>
+      <div class="row"><span class="name">Ozone (8-hr)(ppb):</span><div class="box" id="o3_8hr"></div><span class="small-aqi" id="badge-o3_8hr"></span></div>
+      <div class="row"><span class="name">Ozone (1-hr)(ppb):</span><div class="box" id="o3_1hr"></div><span class="small-aqi" id="badge-o3_1hr"></span></div>
+      <div class="row"><span class="name">SO2 (1-hr)(ppb):</span><div class="box" id="so2_1hr"></div><span class="small-aqi" id="badge-so2_1hr"></span></div>
+      <div class="row"><span class="name">SO2 (24-hr)(ppb):</span><div class="box" id="so2_24hr"></div><span class="small-aqi" id="badge-so2_24hr"></span></div>
     </div>
+    <script>
+    //Categories: [top AQI, class, name]
+    var categories = [
+      [50, "good", "Good"],
+      [100, "moderate", "Moderate"],
+      [150, "usg", "Unhealthy for Sensitive Groups"],
+      [200, "unhealthy", "Unhealthy"],
+      [300, "very", "Very Unhealthy"],
+      [500, "hazardous", "Hazardous"],
+     ];
+    // Build the color scale from the categories table
+    var scale = document.getElementById("scale");
+    var start = 0;
+    for (var i = 0; i < categories.length; i++) {
+      var segment = document.createElement("div");
+      segment.className = categories[i][1];
+      segment.style.width = (categories[i][0] - start) / 5 + "%"; 
+      scale.appendChild(segment);
+      start = categories[i][0];
+    }
+    // Tick numbers under the scale: 0, then the top of each category
+    var stops = [0];
+    for (var i=0; i < categories.length; i++) {
+      stops.push(categories[i][0]);
+    }
+    var ticks = document.getElementById("ticks");
+    for (var i = 0; i < stops.length; i++) {
+      var tick = document.createElement("span");
+      tick.textContent = stops[i];
+      tick.style.left = stops[i] / 5 + "%";
+      ticks.appendChild(tick);
+    }  
+    </script>
   </body>
 </html>
