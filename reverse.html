@@ -66,6 +66,47 @@
     .unhealthy { background: #ff0000; color: white; }
     .very      { background: #8f3f97; color: white; }
     .hazardous { background: #7e0023; color: white; }
+    .small-aqi {
+      margin-left: 10px;
+      padding: 2px 10px;
+      border-radius: 6px;
+      font-weight: bold;
+      white-space: nowrap;
+    }
+    #scale-wrap {
+      position: relative;
+      margin-top: 24px;
+    }
+    #scale {
+      display: flex;
+      height: 16px;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    #marker {
+      display: none;
+      position: absolute;
+      top: -10px;
+      left: 0%;
+      width: 0px;
+      height: 0px;
+      border-left: 7px solid transparent;
+      border-right: 7px solid transparent;
+      border-top: 10px solid white;
+      transform: translateX(-50%);
+      transition: left 0.4s;
+    }
+    #ticks {
+      position: relative;
+      height: 18px;
+      margin-top: 4px;
+      font-size: 13px;
+      color: #9aa4b2;
+    }
+    #ticks span {
+      position: absolute;
+      transform: translateX(-50%);
+    }
     </style>
   </head>
   <body>
