@@ -276,6 +276,19 @@
       }
       return null;
     }
+    // AirNow-style answer: run the EPA equation backward with decimals,
+    // then truncate it the way a monitor reading is truncated
+    function airnowFor(aqi, table, decimals) {
+      var f = Math.pow(10, decimals);
+      for (var i = 0; i < table.length; i++) {
+        var r = table[i];
+        if (aqi >= r[2] && aqi <= r[3]) {
+          var c = (aqi - r[2]) * (r[1] - r[0]) / (r[3] - r[2]) + r[0];
+          return Math.floor(c * f + 0.000001) / f;
+        }
+      }
+      return null;
+    }
      // Read the AQI box and fill in everything
     function showAll() {
       var text = document.getElementById("aqi").value.trim();
@@ -321,7 +334,7 @@
         } else if (range[0] == "skipped") {
           var b = range[1];
           var a = range[2];
-          box.textContent = "No exact match";
+          box.textContent = "≈ " + airnowFor(aqi, p[1], p[2]).toFixed(p[2]) + " (AirNow)";
           badge.textContent = b[0].toFixed(p[2]) + " → " + b[1] + "  ·  " + a[0].toFixed(p[2]) + " → " + a[1];
           badge.className = "small-aqi skipped";
         } else {
