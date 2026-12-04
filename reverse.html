@@ -312,12 +312,13 @@
           box.textContent = "Not used";
         } else if (range == "skipped") {
           box.textContent = "No exact match";
-        } else {
+       } else {
           var low = range[0].toFixed(p[2]);
           var high = range[1].toFixed(p[2]);
-          box.textContent = (low == high) ? low : low + " – " + high;
-          badge.textContent = aqi;
+          box.textContent = aqi;
+          badge.textContent = (low == high) ? low : low + " – " + high;
           badge.className = "small-aqi " + cat[1];
+        }
         }
       }
     }
