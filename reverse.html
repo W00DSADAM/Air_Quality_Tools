@@ -292,7 +292,7 @@
      // Read the AQI box and fill in everything
     function showAll() {
       var text = document.getElementById("aqi").value.trim();
-      var aqi = Number(text);
+      var aqi = Number(text);f
       var result = document.getElementById("result");
       var category = document.getElementById("category");
       var marker = document.getElementById("marker");
@@ -335,7 +335,7 @@
           var b = range[1];
           var a = range[2];
           box.textContent = "≈ " + airnowFor(aqi, p[1], p[2]).toFixed(p[2]) + " (AirNow)";
-          badge.textContent = b[0].toFixed(p[2]) + " → " + b[1] + "  ·  " + a[0].toFixed(p[2]) + " → " + a[1];
+          badge.textContent = b[0].toFixed(p[2]) + " – " + a[0].toFixed(p[2]) + " (AQI " + b[1] + "–" + a[1] + ")";
           badge.className = "small-aqi skipped";
         } else {
           var low = range[0].toFixed(p[2]);
