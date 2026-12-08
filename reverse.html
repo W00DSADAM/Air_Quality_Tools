@@ -333,7 +333,7 @@
           badge.className = "small-aqi skipped";
          } else {
           var f = Math.pow(10, p[2]);
-          var best = Math.round(exactFor(aqi, p[1]) * f) / f;
+          var best = Math.floor(exactFor(aqi, p[1]) * f + 1e-9) / f;
           best = Math.min(Math.max(best, range[0]), range[1]);   // keep it inside the range
           var low = range[0].toFixed(p[2]);
           var high = range[1].toFixed(p[2]);
