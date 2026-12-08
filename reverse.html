@@ -43,8 +43,7 @@
       .row .name {
         width: 140px;
       }
-      input,
-      .box {
+      input, {
         width: 150px;
         min-height: 22px;
         padding: 8px 10px;
@@ -67,6 +66,7 @@
     .very      { background: #8f3f97; color: white; }
     .hazardous { background: #7e0023; color: white; }
     .skipped   { background: #3a3a3a; color: #e6e6e6; }
+    .notused { color: #9aa4b2; }
     .small-aqi {
       margin-left: 10px;
       padding: 2px 10px;
@@ -139,12 +139,12 @@
 
     <div class="card">
       <h2>Concentration</h2>
-      <div class="row"><span class="name">PM2.5 (µg/m³):</span><div class="box" id="pm25"></div><span class="small-aqi" id="badge-pm25"></span></div>
-      <div class="row"><span class="name">PM10 (µg/m³):</span><div class="box" id="pm10"></div><span class="small-aqi" id="badge-pm10"></span></div>
-      <div class="row"><span class="name">Ozone (8-hr)(ppb):</span><div class="box" id="o3_8hr"></div><span class="small-aqi" id="badge-o3_8hr"></span></div>
-      <div class="row"><span class="name">Ozone (1-hr)(ppb):</span><div class="box" id="o3_1hr"></div><span class="small-aqi" id="badge-o3_1hr"></span></div>
-      <div class="row"><span class="name">SO2 (1-hr)(ppb):</span><div class="box" id="so2_1hr"></div><span class="small-aqi" id="badge-so2_1hr"></span></div>
-      <div class="row"><span class="name">SO2 (24-hr)(ppb):</span><div class="box" id="so2_24hr"></div><span class="small-aqi" id="badge-so2_24hr"></span></div>
+      <div class="row"><span class="name">PM2.5 (µg/m³):</span><span class="small-aqi" id="badge-pm25"></span></div>
+      <div class="row"><span class="name">PM10 (µg/m³):</span><span class="small-aqi" id="badge-pm10"></span></div>
+      <div class="row"><span class="name">Ozone (8-hr)(ppb):</span><span class="small-aqi" id="badge-o3_8hr"></span></div>
+      <div class="row"><span class="name">Ozone (1-hr)(ppb):</span><span class="small-aqi" id="badge-o3_1hr"></span></div>
+      <div class="row"><span class="name">SO2 (1-hr)(ppb):</span><span class="small-aqi" id="badge-so2_1hr"></span></div>
+      <div class="row"><span class="name">SO2 (24-hr)(ppb):</span><span class="small-aqi" id="badge-so2_24hr"></span></div>
     </div>
      <script>
     // Breakpoints: [C_lo, C_hi, AQI_lo, AQI_hi]
@@ -304,9 +304,9 @@
         marker.style.display = "none";
         category.textContent = (text == "") ? "" : "Enter a whole number from 0 to 500.";
         for (var i = 0; i < pollutants.length; i++) {
-          document.getElementById(pollutants[i][0]).textContent = "";
-          document.getElementById("badge-" + pollutants[i][0]).textContent = "";
-          document.getElementById("badge-" + pollutants[i][0]).className = "small-aqi";
+          var badge - document.getElementById("badge-" + pollutants[i][0];
+          badge.textContent = "";
+          badge.className = "small-aqi";
         }
         return;
       }
@@ -322,28 +322,21 @@
       // One row per pollutant
       for (var i = 0; i < pollutants.length; i++) {
         var p = pollutants[i];
-        var box = document.getElementById(p[0]);
         var badge = document.getElementById("badge-" + p[0]);
         var range = concentrationsFor(aqi, p[1], p[2]);
-
-        badge.className = "small-aqi";
-        badge.textContent = "";
 
         if (range == null) {
           box.textContent = "Not used";
         } else if (range[0] == "skipped") {
           var b = range[1];
           var a = range[2];
-          box.textContent = "≈ " + airnowFor(aqi, p[1], p[2]).toFixed(p[2]) + " (AirNow)";
-          badge.textContent = b[0].toFixed(p[2]) + " – " + a[0].toFixed(p[2]) + " (AQI " + b[1] + "–" + a[1] + ")";
+          badge.textContent = "≈ " + airnowFor(aqi, p[1], p[2]) + " (AirNow) · " + b[0].toFixed(p[2]) + " - " + a[0].toFixed(p[2]) + " (AQI " + b[1] + "-" + a[1] + ")";
           badge.className = "small-aqi skipped";
         } else {
           var low = range[0].toFixed(p[2]);
           var high = range[1].toFixed(p[2]);
-          box.textContent = aqi;
           badge.textContent = (low == high) ? low : low + " – " + high;
           badge.className = "small-aqi " + cat[1];
-        }
         }
       }
     // Run showAll every time the AQI box changes
