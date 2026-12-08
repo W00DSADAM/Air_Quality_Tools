@@ -276,15 +276,12 @@
       }
       return null;
     }
-    // AirNow-style answer: run the EPA equation backward with decimals,
-    // then truncate it the way a monitor reading is truncated
-    function airnowFor(aqi, table, decimals) {
-      var f = Math.pow(10, decimals);
+   // The exact back-calculated concentration, with no rounding
+    function exactFor(aqi, table) {
       for (var i = 0; i < table.length; i++) {
         var r = table[i];
         if (aqi >= r[2] && aqi <= r[3]) {
-          var c = (aqi - r[2]) * (r[1] - r[0]) / (r[3] - r[2]) + r[0];
-          return Math.floor(c * f + 0.000001) / f;
+          return (aqi - r[2]) * (r[1] - r[0]) / (r[3] - r[2]) + r[0];
         }
       }
       return null;
@@ -334,10 +331,13 @@
           badge.textContent = b[0].toFixed(p[2]) + " – " + a[0].toFixed(p[2]) + " " + p[3] +
                               " (AQI " + b[1] + "–" + a[1] + ")";
           badge.className = "small-aqi skipped";
-        } else {
+         } else {
+          var f = Math.pow(10, p[2]);
+          var best = Math.round(exactFor(aqi, p[1]) * f) / f;
+          best = Math.min(Math.max(best, range[0]), range[1]);   // keep it inside the range
           var low = range[0].toFixed(p[2]);
           var high = range[1].toFixed(p[2]);
-          badge.textContent = (low == high) ? low : low + " – " + high;
+          badge.textContent = (low == high) ? low : best.toFixed(p[2]) + "  (" + low + " – " + high + ")";
           badge.className = "small-aqi " + cat[1];
         }
       }
