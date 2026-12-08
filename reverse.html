@@ -215,12 +215,12 @@
 
     // The pollutants: [box id, table, decimals]
     var pollutants = [
-      ["pm25",     pm25,   1],
-      ["pm10",     pm10,   0],
-      ["o3_8hr",   ozone,  0],
-      ["o3_1hr",   ozone1, 0],
-      ["so2_1hr",  so2,    0],
-      ["so2_24hr", so224,  0],
+      ["pm25",     pm25,   1, "µg/m³"],
+      ["pm10",     pm10,   0, "µg/m³"],
+      ["o3_8hr",   ozone,  0, "ppb"],
+      ["o3_1hr",   ozone1, 0, "ppb"],
+      ["so2_1hr",  so2,    0, "ppb"],
+      ["so2_24hr", so224,  0, "ppb"],
     ];
 
     // Build the color scale from the categories table
@@ -331,8 +331,8 @@
         } else if (range[0] == "skipped") {
           var b = range[1];
           var a = range[2];
-          badge.textContent = "≈ " + airnowFor(aqi, p[1], p[2]).toFixed(p[2]) + " (AirNow) · " +
-                              b[0].toFixed(p[2]) + " – " + a[0].toFixed(p[2]) +
+          badge.textContent = "≈ " + airnowFor(aqi, p[1], p[2]).toFixed(p[2]) + " " + p[3] + " (AirNow) · " +
+                              b[0].toFixed(p[2]) + " – " + a[0].toFixed(p[2]) + " " + p[3] +
                               " (AQI " + b[1] + "–" + a[1] + ")";
           badge.className = "small-aqi skipped";
         } else {
