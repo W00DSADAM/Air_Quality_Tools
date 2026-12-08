@@ -331,8 +331,7 @@
         } else if (range[0] == "skipped") {
           var b = range[1];
           var a = range[2];
-          badge.textContent = "≈ " + airnowFor(aqi, p[1], p[2]).toFixed(p[2]) + " " + p[3] + " (AirNow) · " +
-                              b[0].toFixed(p[2]) + " – " + a[0].toFixed(p[2]) + " " + p[3] +
+          badge.textContent = b[0].toFixed(p[2]) + " – " + a[0].toFixed(p[2]) + " " + p[3] +
                               " (AQI " + b[1] + "–" + a[1] + ")";
           badge.className = "small-aqi skipped";
         } else {
