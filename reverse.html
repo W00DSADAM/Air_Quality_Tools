@@ -162,7 +162,7 @@
       <ul class="notes">
         <li><b>Single value:</b> Worked out the same way as AirNow's AQI to Concentration calculator: the EPA equation run backward, with extra decimals cut off.</li>
         <li><b>Range in parentheses:</b> Every reading that rounds to the AQI you entered.</li>
-        <li><b>Differences from AirNow:</b> In a few cases, AirNow's number converts back to an AQI one lower than the one entered. This page shows the lowest reading that gives exactly your AQI instead. For 1-hour ozone above AQI 300, this page uses the EPA breakpoint of 405 ppb, so its values can be 1 ppb higher than AirNow's.</li>
+        <li><b>Differences from AirNow:</b> For PM10, ozone and 1-hour SO2, AirNow's number sometimes converts back to a lower AQI than the one entered. This page shows the lowest reading that gives exactly your AQI instead, so its value can be 1 ppb or 1 µg/m³ higher than AirNow's. AirNow's own Concentration to AQI calculator agrees with this page in those cases. For example, at AQI 8 AirNow gives 8 µg/m³ of PM10, but its forward calculator turns 8 µg/m³ into AQI 7; this page gives 9, which is AQI 8. For 1-hour ozone above AQI 300, this page also uses the EPA breakpoint of 405 ppb, where AirNow's reverse calculator uses 404.</li>
         <li><b>Gray badges:</b> No reading at the reported precision gives exactly that AQI. The badge shows the readings just below and above it, and the AQIs they give.</li>
         <li><b>Not used:</b> That averaging period doesn't apply at this AQI. 1-hour ozone is used only above AQI 100, 8-hour ozone only up to 300, and SO2 switches from the 1-hour to the 24-hour average at AQI 201.</li>
       </ul>
