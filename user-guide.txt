@@ -230,6 +230,7 @@ Message                              Meaning
 -----------------------------------  -----------------------------------------
 Enter a whole number from 0 to 500.  The AQI box has a decimal, a negative
                                      number or a value above 500
+
 ==============================================================================
 4. UNIT CONVERSION CALCULATOR (UNITS.HTML)
 ==============================================================================
@@ -319,6 +320,7 @@ E. Convert a sampler flow to standard conditions
 F. Convert a barometric pressure reading
    1. Open Units, Pressure card. Type the reading in its unit; the others
       update.
+
 G. Find the concentration that reaches an AQI level
    1. Open AQI to Concentration.
    2. Type the AQI, for example 101 for the start of Unhealthy for Sensitive
