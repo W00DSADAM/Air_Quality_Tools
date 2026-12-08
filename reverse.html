@@ -43,7 +43,7 @@
       .row .name {
         width: 140px;
       }
-      input, {
+      input {
         width: 150px;
         min-height: 22px;
         padding: 8px 10px;
@@ -319,18 +319,21 @@
       marker.style.display = "block";
       marker.style.left = aqi / 5 + "%";
 
-      // One row per pollutant
+       // One row per pollutant
       for (var i = 0; i < pollutants.length; i++) {
         var p = pollutants[i];
         var badge = document.getElementById("badge-" + p[0]);
         var range = concentrationsFor(aqi, p[1], p[2]);
 
         if (range == null) {
-          box.textContent = "Not used";
+          badge.textContent = "Not used";
+          badge.className = "small-aqi notused";
         } else if (range[0] == "skipped") {
           var b = range[1];
           var a = range[2];
-          badge.textContent = "≈ " + airnowFor(aqi, p[1], p[2]) + " (AirNow) · " + b[0].toFixed(p[2]) + " - " + a[0].toFixed(p[2]) + " (AQI " + b[1] + "-" + a[1] + ")";
+          badge.textContent = "≈ " + airnowFor(aqi, p[1], p[2]).toFixed(p[2]) + " (AirNow) · " +
+                              b[0].toFixed(p[2]) + " – " + a[0].toFixed(p[2]) +
+                              " (AQI " + b[1] + "–" + a[1] + ")";
           badge.className = "small-aqi skipped";
         } else {
           var low = range[0].toFixed(p[2]);
@@ -339,6 +342,8 @@
           badge.className = "small-aqi " + cat[1];
         }
       }
+    }
+
     // Run showAll every time the AQI box changes
     document.getElementById("aqi").oninput = showAll;
     </script>
