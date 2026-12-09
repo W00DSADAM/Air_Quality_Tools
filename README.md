@@ -21,7 +21,7 @@ Web calculators that apply EPA's Air Quality Index (AQI) rules the same way ever
 
 ## How the tools were checked
 
-- **179 of 179 test cases pass.** Each one was run on the live pages and compared with an answer worked out separately from the EPA rules or exact unit definitions.
+- **228 of 228 test cases pass.** Each one was run on the live pages and compared with an answer worked out separately from the EPA rules or exact unit definitions.
 - **NowCast** matched AirNow on about 15,000 hours of PM2.5 data.
 - **AQI to Concentration:** every value it shows converts back to exactly the AQI entered, which was checked for all 2,958 AQI and pollutant combinations. It matches AirNow's AQI to Concentration calculator, except where AirNow's own number would give a lower AQI (see section 3a of the user guide).
 
