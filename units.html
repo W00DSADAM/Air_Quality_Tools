@@ -357,12 +357,12 @@
    // Change the box labels when the comparison type changes
    function pdLabels() {
      var names = pdNames[document.getElementById("pdType").value];
-     document.getElementById("pdmdMeasLabel").textContent = names[0];
+     document.getElementById("pdMeasLabel").textContent = names[0];
      document.getElementById("pdRefLabel").textContent = names[1];
      calcPd();
    }
    // (measured - reference) / reference x 100, as in 40 CFR Part 58 Appendix A
-   function calcPd; {
+   function calcPd(); {
      var m = document.getElementById("pdMeas").value;
      var r = document.getElementById("pdRef").value;
      var result = document.getElementById("pdResult");
