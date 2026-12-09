@@ -33,8 +33,8 @@ If you need to...                                         Use
 --------------------------------------------------------  --------------------
 Get the current hourly AQI from the last 12 hours of      NowCast
 PM2.5 or PM10
-Turn a PM2.5, PM10, ozone or SO2 concentration into an    AQI
-AQI
+Turn a PM2.5, PM10, ozone, SO2, CO or NO2 concentration   AQI
+into an AQI
 Find the overall AQI and which pollutant is driving it    AQI
 Find the concentration of each pollutant that gives a     AQI to Concentration
 given AQI (for example, the PM2.5 level for AQI 101)
@@ -108,7 +108,7 @@ Above 500...                                  The Hazardous range was extended
 What it does
 ------------
 
-Converts concentrations of the four pollutants we monitor into AQI values,
+Converts concentrations of the six AQI pollutants into AQI values,
 shows each pollutant's AQI with its color, and reports the overall AQI: the
 highest of them, and which pollutant set it. It also averages 8 hourly ozone
 readings.
@@ -135,6 +135,8 @@ Ozone (8-hr)      ppb       Whole number
 Ozone (1-hr)      ppb       Whole number
 SO2 (1-hr)        ppb       Whole number
 SO2 (24-hr)       ppb       Whole number (enter an average you already have)
+CO (8-hr)         ppm       1 decimal (9.46 counts as 9.4)
+NO2 (1-hr)        ppb       Whole number
 
 Rules it follows
 ----------------
@@ -144,7 +146,8 @@ Rules it follows
   - Concentrations are truncated, not rounded, before the lookup.
   - Negative readings count as 0. (An agency choice, not an EPA rule.)
   - The overall AQI is the highest individual AQI.
-  - PM2.5 and PM10 can go above AQI 500: the top row's formula keeps going.
+  - Every pollutant except 8-hour ozone and 1-hour SO2 can go above AQI 500:
+    the top row's formula keeps going, as EPA's rule says.
   - 8-hour average: needs at least 6 of the 8 hours, divides by the number of
     hours entered, and truncates to a whole ppb.
 
@@ -173,7 +176,7 @@ What it does
 ------------
 
 The AQI calculator in reverse. Enter one AQI value and it shows, for each of
-the six pollutant tables, the concentration that produces that AQI. Useful
+the eight pollutant tables, the concentration that produces that AQI. Useful
 for questions like "what PM2.5 level puts us at AQI 101?"
 
 How to use it
@@ -203,7 +206,7 @@ Rules it follows
 
   - Uses the same EPA 2024 breakpoint tables as the AQI calculator.
   - Readings are checked at the precision the AQI calculator keeps: PM2.5 to
-    0.1 ug/m3; PM10, ozone and SO2 to whole numbers.
+    0.1 ug/m3 and CO to 0.1 ppm; PM10, ozone, SO2 and NO2 to whole numbers.
   - Single value: the EPA equation run backward, with extra decimals cut off,
     the same way AirNow's AQI to Concentration calculator works. If that
     number would convert back to a lower AQI, the page moves it up to the
@@ -215,13 +218,15 @@ Differences from AirNow
 -----------------------
 
 PM2.5 and 24-hour SO2 match AirNow's AQI to Concentration calculator. For
-PM10, ozone and 1-hour SO2, this page is sometimes 1 ppb or 1 ug/m3 higher.
-In each of those cases, AirNow's number converts back to a lower AQI on
-AirNow's own Concentration to AQI calculator. For example, at AQI 8 AirNow
-gives 8 ug/m3 of PM10, but its forward calculator turns 8 ug/m3 into AQI 7.
-This page gives 9, which is AQI 8. For 1-hour ozone above AQI 300, AirNow's
-reverse calculator also starts the top band at 404 ppb; this page uses the
-EPA's 405 ppb. Section 6 has the side-by-side comparison.
+PM10, ozone, 1-hour SO2, CO and NO2, this page is sometimes one step higher
+(1 ug/m3, 1 ppb or 0.1 ppm). In each of those cases, AirNow's number
+converts back to a lower AQI on AirNow's own Concentration to AQI
+calculator. For example, at AQI 8 AirNow gives 8 ug/m3 of PM10, but its
+forward calculator turns 8 ug/m3 into AQI 7. This page gives 9, which is
+AQI 8. At AQI 10 AirNow gives 0.8 ppm of CO, which is AQI 9; this page
+gives 0.9. For 1-hour ozone above AQI 300, AirNow's reverse calculator also
+starts the top band at 404 ppb; this page uses the EPA's 405 ppb. Section 6
+has the side-by-side comparison.
 
 Messages
 --------
