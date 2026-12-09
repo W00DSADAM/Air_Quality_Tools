@@ -156,6 +156,8 @@
       <div class="row"><span class="name">Ozone (1-hr)(ppb):</span><span class="small-aqi" id="badge-o3_1hr"></span></div>
       <div class="row"><span class="name">SO2 (1-hr)(ppb):</span><span class="small-aqi" id="badge-so2_1hr"></span></div>
       <div class="row"><span class="name">SO2 (24-hr)(ppb):</span><span class="small-aqi" id="badge-so2_24hr"></span></div>
+      <div class="row"><span class="name">CO (8-hr)(ppm):</span><span class="small-aqi" id="badge-co"></span></div>
+      <div class="row"><span class="name">NO2 (1-hr)(ppb):</span><span class="small-aqi" id="badge-no2"></span></div>
     </div>
     <div class="card">
       <h2>Notes</h2>
@@ -208,6 +210,24 @@
       [305, 604,  201, 300],
       [605, 1004, 301, 500],
     ];
+    var co = [  //8-hour, ppm
+      [0.0, 4.4, 0, 50],
+      [4.5, 9.4, 51, 100],
+      [9.5, 12.4, 101, 150],
+      [12.5, 15.4, 151, 200],
+      [15.5, 30.4, 200, 300],
+      [30.5, 50.4, 301, 500],
+    ];
+    var no2 = [ //1-hour, ppb
+      [0, 53, 0, 50],
+      [54, 100, 51, 100],
+      [101, 360, 101, 150],
+      [361, 649, 151, 200],
+      [650, 1249, 201, 300],
+      [1250, 2049, 301, 500],
+    ];
+      
+      
 
     // Categories: [top AQI, class, name]
     var categories = [
@@ -242,6 +262,8 @@
       ["o3_1hr",   ozone1, 0, "ppb"],
       ["so2_1hr",  so2,    0, "ppb"],
       ["so2_24hr", so224,  0, "ppb"],
+      ["co",       co,     1, "ppm"],
+      ["no2",      no2,    0, "ppb"],
     ];
 
     // Build the color scale from the categories table
