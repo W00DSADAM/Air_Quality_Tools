@@ -350,13 +350,13 @@ EPA rules and the unit definitions, not taken from the tools themselves.
   - Units: every card in both directions, known reference values, compass
     boundaries, and actual/standard flow at several temperatures and
     pressures.
-   - AQI to Concentration: the bottom and top of each table, where tables
+  - AQI to Concentration: the bottom and top of each table, where tables
     start and stop being used, gray (skipped AQI) badges, the cases where
     AirNow's number would give the wrong AQI, the category display, and bad
     input. Expected answers were found by running the EPA equation forward
     for every possible reading and keeping the ones that give the AQI.
-    Separately, every AQI from 0 to 500 was checked for all six tables
-    (2,005 values): each value shown converts back to the AQI entered.
+    Separately, every AQI from 0 to 500 was checked for all eight tables
+    (2,958 values): each value shown converts back to the AQI entered.
 
 Earlier checks against EPA's AirNow: the NowCast averaging matched AirNow on
 about 15,000 hours of PM2.5 data, and the PM10 concentration-to-AQI conversion
@@ -364,14 +364,15 @@ matched AirNow's AQI calculator.
 
 Tool                   Cases     Passed
 ---------------------  --------  --------
-AQI                    78        78
+AQI                    110       110
 NowCast                13        13
 Units                  63        63
-AQI to Concentration   25        25
-Total                  179       179
+AQI to Concentration   42        42
+Total                  228       228
 
-Test dates: November 25, 2026; AQI to Concentration December 8, 2026. To
-re-test by hand, type any input below into the live page and compare.
+Test dates: November 25, 2026; AQI to Concentration December 8, 2026; CO
+and NO2 December 9, 2026. To re-test by hand, type any input below into the
+live page and compare.
 
 Comparison with AirNow's AQI to Concentration calculator (December 8, 2026):
 22 AQI values (0, 1, 25, 50, 51, 75, 100, 101, 125, 150, 151, 175, 200, 201,
@@ -387,6 +388,20 @@ calculator (SO2 1-hr at AQI 1; PM10 at 401;
 1-hr ozone at 301, 350, 400, 401, 450)
 AirNow 1 higher; both numbers give the AQI        1
 entered (SO2 24-hr at AQI 400: 803 vs 804)
+
+CO and NO2 (December 9, 2026): the AQI calculator matched AirNow's
+Concentration to AQI calculator at every breakpoint edge, past AQI 500, and
+on truncation. On the AQI to Concentration calculator, 24 AQI values (0, 1,
+10, 25, 50, 51, 75, 100, 101, 104, 125, 150, 151, 175, 200, 201, 250, 300,
+301, 350, 400, 401, 450, 500) were entered in both tools, 48 values in all.
+
+Result                                            Values
+------------------------------------------------  --------
+Same number as AirNow                             44
+This page one step higher; AirNow's number        4
+gives a lower AQI on AirNow's Concentration to
+AQI calculator (CO at AQI 1, 10 and 104; NO2
+at AQI 10)
 
 ==============================================================================
 7. TEST CASES AND RESULTS
@@ -504,6 +519,51 @@ SO2 (24-hr) = 605                   301                 301                 PASS
 SO2 (24-hr) = 800                   398                 398                 PASS
 SO2 (24-hr) = 1004 [AQI 500]        500                 500                 PASS
 
+CO (8-hr)
+
+Input                               Expected            Actual              Result
+----------------------------------  ------------------  ------------------  ------
+CO (8-hr) = 0 [Bottom of scale]     0                   0                   PASS
+CO (8-hr) = 4.4 [Top of Good]       50                  50                  PASS
+CO (8-hr) = 4.5 [Bottom of          51                  51                  PASS
+Moderate]
+CO (8-hr) = 4.49 [Truncates to      50                  50                  PASS
+4.4]
+CO (8-hr) = 9.4                     100                 100                 PASS
+CO (8-hr) = 9.5                     101                 101                 PASS
+CO (8-hr) = 12.4                    150                 150                 PASS
+CO (8-hr) = 12.5                    151                 151                 PASS
+CO (8-hr) = 15.4                    200                 200                 PASS
+CO (8-hr) = 15.5                    201                 201                 PASS
+CO (8-hr) = 30.4                    300                 300                 PASS
+CO (8-hr) = 30.5                    301                 301                 PASS
+CO (8-hr) = 50.4 [AQI 500]          500                 500                 PASS
+CO (8-hr) = 60 [Past 500]           596                 596                 PASS
+CO (8-hr) = -1 [Negative counts as  0                   0                   PASS
+0]
+CO (8-hr) = 5a [Typo]               Not a number        Not a number        PASS
+
+NO2 (1-hr)
+
+Input                               Expected            Actual              Result
+----------------------------------  ------------------  ------------------  ------
+NO2 (1-hr) = 0 [Bottom of scale]    0                   0                   PASS
+NO2 (1-hr) = 53 [Top of Good]       50                  50                  PASS
+NO2 (1-hr) = 54 [Bottom of          51                  51                  PASS
+Moderate]
+NO2 (1-hr) = 53.9 [Truncates to     50                  50                  PASS
+53]
+NO2 (1-hr) = 100                    100                 100                 PASS
+NO2 (1-hr) = 101                    101                 101                 PASS
+NO2 (1-hr) = 360                    150                 150                 PASS
+NO2 (1-hr) = 361                    151                 151                 PASS
+NO2 (1-hr) = 649                    200                 200                 PASS
+NO2 (1-hr) = 650                    201                 201                 PASS
+NO2 (1-hr) = 1249                   300                 300                 PASS
+NO2 (1-hr) = 1250                   301                 301                 PASS
+NO2 (1-hr) = 2049 [AQI 500]         500                 500                 PASS
+NO2 (1-hr) = 2500 [Past 500]        612                 612                 PASS
+
 Overall AQI
 
 Input                               Expected            Actual              Result
@@ -523,6 +583,13 @@ PM2.5 400 [Past 500]                649 | Hazardous     649 | Hazardous     PASS
 Ozone (8-hr) 30, Ozone (1-hr) 100   28 | Good (from     28 | Good (from     PASS
 [1-hr below its table is ignored]   Ozone (8-hr))       Ozone (8-hr))
 all blank [All boxes blank]         (blank)             (blank)             PASS
+
+PM2.5 9, CO (8-hr) 12 [CO becomes   143 | Unhealthy     143 | Unhealthy     PASS
+highest]                            for Sensitive       for Sensitive
+                                    Groups (from CO     Groups (from CO
+                                    (8-hr))             (8-hr))
+PM2.5 9, CO (8-hr) 12, NO2 (1-hr)   158 | Unhealthy     158 | Unhealthy     PASS
+400 [NO2 becomes highest]           (from NO2 (1-hr))   (from NO2 (1-hr))
 
 8-hour ozone average
 
@@ -655,6 +722,39 @@ Input                               Expected            Actual              Resu
 ----------------------------------  ------------------  ------------------  ------
 AQI 201 [Start of 24-hr table]      305 (305 - 306)     305 (305 - 306)     PASS
 AQI 500 [AQI 500]                   1004 (1003 - 1004)  1004 (1003 - 1004)  PASS
+
+CO (8-hr)
+
+Input                               Expected            Actual              Result
+----------------------------------  ------------------  ------------------  ------
+AQI 0 [Bottom of scale]             0.0                 0.0                 PASS
+AQI 1 [AirNow gives 0, which is     0.1                 0.1                 PASS
+AQI 0]
+AQI 10 [AirNow gives 0.8, which is  0.9                 0.9                 PASS
+AQI 9]
+AQI 50 [Top of Good]                4.4                 4.4                 PASS
+AQI 51 [Bottom of Moderate]         4.5                 4.5                 PASS
+AQI 104 [AirNow gives 9.6, which    9.7                 9.7                 PASS
+is AQI 103]
+AQI 201 [Start of Very Unhealthy]   15.5                15.5                PASS
+AQI 250 [Matches AirNow]            22.8 (22.8 - 22.9)  22.8 (22.8 - 22.9)  PASS
+AQI 500 [Top of the table]          50.4                50.4                PASS
+
+NO2 (1-hr)
+
+Input                               Expected            Actual              Result
+----------------------------------  ------------------  ------------------  ------
+AQI 10 [AirNow gives 10, which is   11                  11                  PASS
+AQI 9]
+AQI 50 [Top of Good]                53                  53                  PASS
+AQI 51 [Bottom of Moderate]         54                  54                  PASS
+AQI 75 [No whole ppb gives AQI 75:  76 - 77 ppb (AQI    76 - 77 ppb (AQI    PASS
+gray badge]                         74-76)              74-76)
+AQI 101 [Bottom of USG: value and   101 (101 - 103)     101 (101 - 103)     PASS
+range]
+AQI 300 [Top of Very Unhealthy]     1249 (1246 - 1249)  1249 (1246 - 1249)  PASS
+AQI 301 [Start of Hazardous]        1250 (1250 - 1252)  1250 (1250 - 1252)  PASS
+AQI 500 [Top of the table]          2049 (2047 - 2049)  2049 (2047 - 2049)  PASS
 
 Input checks
 
@@ -824,8 +924,6 @@ used]
 8. LIMITS
 ==============================================================================
 
-  - CO and NO2 are not included. They can be added (one table and one row
-    each) if needed.
   - The AQI calculator converts concentrations you enter. It does not average
     24 hours of PM or SO2; enter averages you already have.
   - Results are only as good as the data entered. Real-time data is
@@ -834,8 +932,8 @@ used]
   - These tools support analysis and checking. Official reported values come
     from AQS and AirNow.
   - AQI to Concentration can differ from AirNow's AQI to Concentration
-    calculator by 1 ppb or 1 ug/m3 for PM10, ozone and 1-hour SO2. See
-    section 3a.
+    calculator by one step (1 ug/m3, 1 ppb or 0.1 ppm) for PM10, ozone,
+    1-hour SO2, CO and NO2. See section 3a.
 
 ==============================================================================
 9. SOURCES
@@ -875,4 +973,7 @@ Dec 2026    Version 1.2. Units: negative pressures blocked; flow card needs
 Dec 2026    Version 1.3. Added the AQI to Concentration calculator, checked
             against AirNow's AQI to Concentration calculator. 25 tests added
             (179 total).
+Dec 2026    Version 1.4. Added CO (8-hour) and NO2 (1-hour) to the AQI and
+            AQI to Concentration calculators, checked against both AirNow
+            calculators. Added a README. 49 tests added (228 total).
 
