@@ -1,5 +1,5 @@
 AIR QUALITY TOOLS - USER GUIDE
-Version 143 - December 8, 2026
+Version 1.4 - December 8, 2026
 Site: https://w00dsadam.github.io/Air_Quality_Tools/
 Maintained by: Adam Woods
 
