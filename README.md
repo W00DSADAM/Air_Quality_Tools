@@ -9,7 +9,7 @@ Web calculators that apply EPA's Air Quality Index (AQI) rules the same way ever
 | Tool | What it does |
 |---|---|
 | [NowCast](https://w00dsadam.github.io/Air_Quality_Tools/nowcast.html) | 12 hours of PM2.5 or PM10 to a NowCast concentration and AQI, with every step shown |
-| [AQI Calculator](https://w00dsadam.github.io/Air_Quality_Tools/aqi.html) | PM2.5, PM10, ozone (8-hour and 1-hour) and SO2 (1-hour and 24-hour) to AQI; overall AQI and the pollutant driving it; 8-hour ozone averaging |
+| [AQI Calculator](https://w00dsadam.github.io/Air_Quality_Tools/aqi.html) | PM2.5, PM10, ozone (8-hour and 1-hour), SO2 (1-hour and 24-hour), CO (8-hour) and NO2 (1-hour) to AQI; overall AQI and the pollutant driving it; 8-hour ozone averaging |
 | [AQI to Concentration](https://w00dsadam.github.io/Air_Quality_Tools/reverse.html) | One AQI value to the concentration of each pollutant that produces it, with the full range of readings that round to that AQI |
 | [Unit Conversion](https://w00dsadam.github.io/Air_Quality_Tools/units.html) | Solar radiation, flow, pressure, wind speed and direction, temperature, and actual-to-standard flow |
 | [Air Quality Map](https://w00dsadam.github.io/Air_Quality_Tools/map.html) | Idaho DEQ's live air monitoring map and ALERTWest cameras, shown inside the site |
@@ -23,11 +23,9 @@ Web calculators that apply EPA's Air Quality Index (AQI) rules the same way ever
 
 - **179 of 179 test cases pass.** Each one was run on the live pages and compared with an answer worked out separately from the EPA rules or exact unit definitions.
 - **NowCast** matched AirNow on about 15,000 hours of PM2.5 data.
-- **AQI to Concentration:** every value it shows converts back to exactly the AQI entered, which was checked for all 2,005 AQI and pollutant combinations. It matches AirNow's AQI to Concentration calculator, except where AirNow's own number would give a lower AQI (see section 3a of the user guide).
+- **AQI to Concentration:** every value it shows converts back to exactly the AQI entered, which was checked for all 2,958 AQI and pollutant combinations. It matches AirNow's AQI to Concentration calculator, except where AirNow's own number would give a lower AQI (see section 3a of the user guide).
 
 ## Limits
-
-- CO and NO2 are not included yet.
 - The AQI calculator converts averages you enter; it does not average 24 hours of PM or SO2.
 - These tools support analysis and checking. Official values come from AQS and AirNow.
 
