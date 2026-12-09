@@ -55,7 +55,7 @@
       background: #262626;
       color: #ffffff;
       border: 1px solid #444444;
-      border-radius: 6px
+      border-radius: 6px;
     }
     #pdResult {
       font-size: 24px;
@@ -125,15 +125,17 @@
     <p class="note" id="flowMsg"></p>
       </div>
       <div class="card">
-    <h2>Percent Difference</h2>
+    <h2>Percent difference</h2>
     <p><select id="pdType" onchange="pdLabels()">
       <option value="gas">Analyzer vs calibrator (gas)</option>
       <option value="sensor">Sensor vs reference monitor</option>
       <option value="flow">BAM flow vs reference flow</option>
     </select></p>
     <p><input id="pdMeas" type="number" oninput="calcPd()"> <span id="pdMeasLabel">Analyzer reading</span></p>
-    <p><input id="pdRef" type="number" on input="calcPd()"> <span id="pdRefLabel">Calibrator concentration</span></p>
+    <p><input id="pdRef" type="number" oninput="calcPd()"> <span id="pdRefLabel">Calibrator concentration</span></p>
     <p>Percent Difference: <span id="pdResult"></span></p>
+    <p class="note" id="pdWork"></p>
+      </div>
     </div>
       <div class="card" style="margin-top: 16px;">
         <h2>Notes</h2>
@@ -348,23 +350,23 @@
    }  
   // Percent difference: box labels for each comparison type [measured, reference]
    var pdNames = {
-     gas: ["Analyzer reading", "Calbibrator concentration"]
+     gas: ["Analyzer reading", "Calibrator concentration"],
      sensor: ["Sensor reading", "Reference monitor reading"],
      flow: ["BAM flow", "Reference flow"]
    };
    // Change the box labels when the comparison type changes
    function pdLabels() {
      var names = pdNames[document.getElementById("pdType").value];
-     document.getElementById("mdMeasLabel").textContent = names[0];
+     document.getElementById("pdmdMeasLabel").textContent = names[0];
      document.getElementById("pdRefLabel").textContent = names[1];
-     calcPd;
+     calcPd();
    }
    // (measured - reference) / reference x 100, as in 40 CFR Part 58 Appendix A
-   function calcPd() {
+   function calcPd; {
      var m = document.getElementById("pdMeas").value;
      var r = document.getElementById("pdRef").value;
      var result = document.getElementById("pdResult");
-     var work = document.getElementById("pdwork");
+     var work = document.getElementById("pdWork");
      result.textContent = "";
      work.textContent = "";
      if (m == "" || r == "") {
@@ -380,7 +382,7 @@
      var pd = clean(diff / ref * 100, 1);
      var sign = (pd > 0) ? "+" : "";
      result.textContent = sign + pd.toFixed(1) + "%";
-     work.textContent = "(" + meas + " - " + ref + ") ÷ " + ref " × 100 = " + sign + pd.toFixed(1) + "%. Difference: " + ((diff > 0) ? "+" : "") + diff " (same unit as your readings).";
+     work.textContent = "(" + meas + " - " + ref + ") ÷ " + ref + " × 100 = " + sign + pd.toFixed(1) + "%. Difference: " + ((diff > 0) ? "+" : "") + diff + " (same units as your readings).";
    }
 </script>
 </body>
