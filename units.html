@@ -133,6 +133,10 @@
       <option value="temp">BAM temperature vs reference</option>
       <option value="pressure">BAM Pressure vs reference</option>
     </select></p>
+    <p id="pdUnitRow" style="display: none;">Units: <select id="pdUnit" onchange="calcPd()">
+      <option value="kw">kW/m²</option>
+      <option value="w">W/m²</option>
+    </select></p>
     <p><input id="pdMeas" type="number" oninput="calcPd()"> <span id="pdMeasLabel">Analyzer reading</span></p>
     <p><input id="pdRef" type="number" oninput="calcPd()"> <span id="pdRefLabel">Calibrator concentration</span></p>
     <p>Difference: <span id="pdDiff"></span></p>
@@ -358,12 +362,15 @@
      flow: ["BAM flow", "Reference flow", " LPM", true],
      temp: [" temperature", "Reference temperature", " °C", false],
      pressure: [" Pressure", "Referene pressure", " mmHg", false],
+     solar: ["Solar radiation sensor", "Reference sensor", "", true],
    };
    // Change the box labels when the comparison type changes
    function pdLabels() {
      var names = pdNames[document.getElementById("pdType").value];
      document.getElementById("pdMeasLabel").textContent = names[0];
      document.getElementById("pdRefLabel").textContent = names[1];
+     var isSolar = document.getElementById("pdType").value == "solar";
+     document.getElementById("pdUnitRow").style.display = isSolar ? "block" : "none";
      calcPd();
    }
    // Difference = measure - reference
@@ -386,7 +393,15 @@
      var meas = parseFloat(m);
      var ref = parseFloat(r);
      var diff = clean(meas - ref, 6);
-     diffOut.textContent = ((diff > 0) ? "+" : "") + diff + unit;
+     var plus = <diff > 0) ? "+" : "";
+     diffOut.textContent = plus + diff + unit;
+     if (document.getElementById("pdType").value == "solar") {
+       if (document.getElementById("pdUnit").value == "kw") {
+         diffOut.textContent = plus + diff + "kW/m² (" + plus + clean(diff * 1000, 3) + " W/m²)";
+       } else {
+         diffOut.textContent = plus + diff + " W/m² (" + plus + clean(diff / 1000, 6)
+       }
+     }
      if (!usePercent) {
        result.textContent = "Not used";
        work.textContent = "This check is judged by the difference, not a percent.";
