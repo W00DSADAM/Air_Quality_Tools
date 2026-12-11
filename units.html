@@ -130,11 +130,11 @@
       <option value="gas">Analyzer vs calibrator (gas)</option>
       <option value="sensor">Sensor vs reference monitor</option>
       <option value="flow">BAM flow vs reference flow</option>
-      <option value="temp">BAM temperature vs reference</option>
-      <option value="pressure">BAM pressure vs reference</option>
+      <option value="temp">Temperature vs reference</option>
+      <option value="pressure">Pressure vs reference</option>
       <option value="solar">Solar radiation sensor vs reference</option>
     </select></p>
-    <p id="pdUnitRow" style="display: none;">Units: <select id="pdUnit" onchange="calcPd()">
+    <p id="pdUnitRow" style="display: none;">Units: <select id="pdUnit" onchange="pdLabels()">
       <option value="kw">kW/m²</option>
       <option value="w">W/m²</option>
     </select></p>
@@ -361,17 +361,23 @@
      gas: ["Analyzer reading", "Calibrator concentration", "", true],
      sensor: ["Sensor reading", "Reference monitor reading", "", true],
      flow: ["BAM flow", "Reference flow", " LPM", true],
-     temp: [" temperature", "Reference temperature", " °C", false],
-     pressure: [" Pressure", "Referene pressure", " mmHg", false],
+     temp: ["Temperature", "Reference temperature", " °C", false],
+     pressure: ["Pressure", "Reference pressure", " mmHg", false],
      solar: ["Solar radiation sensor", "Reference sensor", "", true],
    };
    // Change the box labels when the comparison type changes
    function pdLabels() {
-     var names = pdNames[document.getElementById("pdType").value];
-     document.getElementById("pdMeasLabel").textContent = names[0];
-     document.getElementById("pdRefLabel").textContent = names[1];
-     var isSolar = document.getElementById("pdType").value == "solar";
-     document.getElementById("pdUnitRow").style.display = isSolar ? "block" : "none";
+     var type = document.getElementById("pdType").value;
+     var names = pdNames[type];
+     var isSolar = type == "solar";
+     document.getElementById("pdUnitRow").style.display = isSolar ? "block" : "none;
+     var unit = names[2].trim();
+     if(isSolar) {
+       unit = (document.getElmentById("pdUnit").value == "kw") ? "kW/m²" : "W/m²";
+     }
+     var suffix = (unit == "") ? "" : " (" + unit + ")";
+     document.getElementById("pdMeasLabel").textContent = names[0] + suffix;
+     document.getElementById("pdRefLabel").textContent = names[1] + suffix;
      calcPd();
    }
    // Difference = measure - reference
