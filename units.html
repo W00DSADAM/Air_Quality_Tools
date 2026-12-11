@@ -373,7 +373,7 @@
      document.getElementById("pdUnitRow").style.display = isSolar ? "block" : "none";
      var unit = names[2].trim();
      if(isSolar) {
-       unit = (document.getElmentById("pdUnit").value == "kw") ? "kW/m²" : "W/m²";
+       unit = (document.getElementById("pdUnit").value == "kw") ? "kW/m²" : "W/m²";
      }
      var suffix = (unit == "") ? "" : " (" + unit + ")";
      document.getElementById("pdMeasLabel").textContent = names[0] + suffix;
