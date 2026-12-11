@@ -398,9 +398,9 @@
      diffOut.textContent = plus + diff + unit;
      if (document.getElementById("pdType").value == "solar") {
        if (document.getElementById("pdUnit").value == "kw") {
-         diffOut.textContent = plus + diff + "kW/m² (" + plus + clean(diff * 1000, 3) + " W/m²)";
+         diffOut.textContent = plus + diff + " kW/m² (" + plus + clean(diff * 1000, 3) + " W/m²)";
        } else {
-         diffOut.textContent = plus + diff + " W/m² (" + plus + clean(diff / 1000, 6) + "kW/m²)";
+         diffOut.textContent = plus + diff + " W/m² (" + plus + clean(diff / 1000, 6) + " kW/m²)";
        }
      }
      if (!usePercent) {
