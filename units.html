@@ -370,7 +370,7 @@
      var type = document.getElementById("pdType").value;
      var names = pdNames[type];
      var isSolar = type == "solar";
-     document.getElementById("pdUnitRow").style.display = isSolar ? "block" : "none;
+     document.getElementById("pdUnitRow").style.display = isSolar ? "block" : "none";
      var unit = names[2].trim();
      if(isSolar) {
        unit = (document.getElmentById("pdUnit").value == "kw") ? "kW/m²" : "W/m²";
