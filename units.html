@@ -132,6 +132,7 @@
       <option value="flow">BAM flow vs reference flow</option>
       <option value="temp">BAM temperature vs reference</option>
       <option value="pressure">BAM Pressure vs reference</option>
+      <option value="solar">Solar radiation sensor vs reference</option>
     </select></p>
     <p id="pdUnitRow" style="display: none;">Units: <select id="pdUnit" onchange="calcPd()">
       <option value="kw">kW/m²</option>
@@ -393,13 +394,13 @@
      var meas = parseFloat(m);
      var ref = parseFloat(r);
      var diff = clean(meas - ref, 6);
-     var plus = <diff > 0) ? "+" : "";
+     var plus = (diff > 0) ? "+" : "";
      diffOut.textContent = plus + diff + unit;
      if (document.getElementById("pdType").value == "solar") {
        if (document.getElementById("pdUnit").value == "kw") {
          diffOut.textContent = plus + diff + "kW/m² (" + plus + clean(diff * 1000, 3) + " W/m²)";
        } else {
-         diffOut.textContent = plus + diff + " W/m² (" + plus + clean(diff / 1000, 6)
+         diffOut.textContent = plus + diff + " W/m² (" + plus + clean(diff / 1000, 6) + "kW/m²)";
        }
      }
      if (!usePercent) {
@@ -414,7 +415,7 @@
      var pd = clean(diff / ref * 100, 1);
      var sign = (pd > 0) ? "+" : "";
      result.textContent = sign + pd.toFixed(1) + "%";
-     work.textContent = "(" + meas + " - " + ref + ") ÷ " + ref + " × 100 = " + sign + pd.toFixed(1) + "%. Difference: " + ((diff > 0) ? "+" : "") + diff + " (same units as your readings).";
+     work.textContent = "(" + meas + " - " + ref + ") ÷ " + ref + " × 100 = " + sign + pd.toFixed(1) + "%";
    }
 </script>
 </body>
