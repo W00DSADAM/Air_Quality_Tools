@@ -364,7 +364,7 @@
      sensor: ["Sensor reading", "Reference monitor reading", "", true],
      flow: ["BAM flow", "Reference flow", " LPM", true],
      mfc10: ["MFC target flow", "Reference standard flow", " SLPM", true, "target"],
-     mfc01: ["MFC target flow", "Reference standard flow", " SLMP", true, "target"],
+     mfc01: ["MFC target flow", "Reference standard flow", " SLPM", true, "target"],
      temp: ["Temperature", "Reference temperature", " °C", false],
      pressure: ["Pressure", "Reference pressure", " mmHg", false],
      solar: ["Solar radiation sensor", "Reference sensor", "", true],
@@ -413,17 +413,23 @@
          diffOut.textContent = plus + diff + " W/m² (" + plus + clean(diff / 1000, 6) + " kW/m²)";
        }
      }
+     if (!usePercent) {
+       result.textContent = "Not used";
+       work.textContent = "This check is jusdged by the difference, not a percent.";
+       return;
+     }
      var byTarget = type[4] == "target";
      var base = byTarget ? meas : ref;
      var places = byTarget ? 2 : 1;
      if (base <= 0) {
        work.textContent = byTarget ? "The target must be above 0" : "The reference must be above 0";
-       return
+       return;
      }
      var pd = clean(diff / base * 100, places);
      var sign = (pd > 0) ? "+" : "";
      result.textContent = sign + pd.toFixed(places) + "%";
-     work.textContent = "(" + meas + " - " + ref + ") ÷ " + base + " × 100 = " + sign + px.toFixed(places) + "%"; 
+     work.textContent = "(" + meas + " - " + ref + ") ÷ " + base + " × 100 = " + sign + pd.toFixed(places) + "%"; 
+   }
 </script>
 </body>
 </html>
