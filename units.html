@@ -133,6 +133,8 @@
       <option value="temp">Temperature vs reference</option>
       <option value="pressure">Pressure vs reference</option>
       <option value="solar">Solar radiation sensor vs reference</option>
+      <option value="mfc10">MFC 10 SLPM: target vs actual flow</option>
+      <option value="mfc01">MFC 0.10 SLPM: target vs actual flow</option>
     </select></p>
     <p id="pdUnitRow" style="display: none;">Units: <select id="pdUnit" onchange="pdLabels()">
       <option value="kw">kW/m²</option>
@@ -361,6 +363,8 @@
      gas: ["Analyzer reading", "Calibrator concentration", "", true],
      sensor: ["Sensor reading", "Reference monitor reading", "", true],
      flow: ["BAM flow", "Reference flow", " LPM", true],
+     mfc10: ["MFC target flow", "Reference standard flow", " SLPM", true, "target"],
+     mfc01: ["MFC target flow", "Reference standard flow", " SLMP", true, "target"],
      temp: ["Temperature", "Reference temperature", " °C", false],
      pressure: ["Pressure", "Reference pressure", " mmHg", false],
      solar: ["Solar radiation sensor", "Reference sensor", "", true],
@@ -409,20 +413,17 @@
          diffOut.textContent = plus + diff + " W/m² (" + plus + clean(diff / 1000, 6) + " kW/m²)";
        }
      }
-     if (!usePercent) {
-       result.textContent = "Not used";
-       work.textContent = "This check is judged by the difference, not a percent.";
-       return;
+     var byTarget = type[4] == "target";
+     var base = byTarget ? meas : ref;
+     var places = byTarget ? 2 : 1;
+     if (base <= 0) {
+       work.textContent = byTarget ? "The target must be above 0" : "The reference must be above 0";
+       return
      }
-     if (ref <= 0) {
-       work.textContent = "The reference must be above 0";
-       return;
-     }
-     var pd = clean(diff / ref * 100, 1);
+     var pd = clean(diff / base * 100, places);
      var sign = (pd > 0) ? "+" : "";
-     result.textContent = sign + pd.toFixed(1) + "%";
-     work.textContent = "(" + meas + " - " + ref + ") ÷ " + ref + " × 100 = " + sign + pd.toFixed(1) + "%";
-   }
+     result.textContent = sign + pd.toFixed(places) + "%";
+     work.textContent = "(" + meas + " - " + ref + ") ÷ " + base + " × 100 = " + sign + px.toFixed(places) + "%"; 
 </script>
 </body>
 </html>
