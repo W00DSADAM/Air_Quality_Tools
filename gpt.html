@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="utf-8">
-    <title> Gas Phade Titration Calculator</title>
+    <title>Gas Phase Titration Calculator</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
@@ -36,11 +36,11 @@
         font-size: 14px;
         color: #9aa4b2;
       }
-      input {font-size: 166px;
+      input {font-size: 16px;
              padding: 6px;
              width: 120px;
              background: #262626;
-             color; #ffffff;
+             color: #ffffff;
              border: 1px solid #444444;
              border-radius: 6px;
             }
@@ -56,57 +56,58 @@
   <body>
     <nav class="topnav">
       <a href="index.html">Home</a>
-      <a href="nowcast.html">Nowcast</a>
+      <a href="nowcast.html">NowCast</a>
       <a href="aqi.html">AQI</a>
       <a href="units.html">Units</a>
       <a href="map.html">Map</a>
       <a href="reverse.html">AQI to Concentration</a>
-      <a href="gpt.html">GPT</a>
+      <a href="gpt.html" aria-current="page">GPT</a>
     </nav>
     <h1>Gas Phase Titration</h1>
     <p class="lede">Calculators for an NO2 calibration by gas phase titration (40 CFR Part 50, Appendix F). Type in the boxes and the results update as you go.</p>
     
     <div class="card">
       <h2>Starting NO</h2>
-      <p><input id="noStd" type="number oninput="calcStart()">ppm NO cylinder</p>
-      <p><input id="noFlow" type="number" on input="calcStart()">SLPM NO flow</p>
-      <p><input id="totalFlow" type="number" oninput="calStart"()">SLPM total flow</p>
+      <p><input id="noStd" type="number" oninput="calcStart()"> ppm NO cylinder</p>
+      <p><input id="noFlow" type="number" oninput="calcStart()"> SLPM NO flow</p>
+      <p><input id="totalFlow" type="number" oninput="calcStart"()"> SLPM total flow</p>
       <p>Starting NO: <span id="startOut" class="result"></span></p>
+      <p class="note" id="startWork"></p>
     </div>
 
     <div class="card">
       <h2>NO2 Made</h2>
       <p><input id="noBefore" type="number" oninput="calcMade()"> ppb NO before ozone</p>
-      <p><input id="noAfter" type="number" oninput="calcMade()"> ppb NO after ozone
+      <p><input id="noAfter" type="number" oninput="calcMade()"> ppb NO after ozone</p>
       <p>NO2 made: <span id="madeOut" class="result"></span></p>
       <p class="note" id="madeWork"></p>
     </div>
 
     <div class="card">
       <h2>Converter Efficiency</h2>
-      <p><input id="noBefore" type="number" on input="calcMade()"> ppb NO before ozone</p>
-      <p><input id="noAfter" type="number" oninput="calcMade()"> ppb NO after ozone</p>
-      <p><input id="ceNoxBefore" type="number" oninput="calcCe()">ppb NOx before ozone</p>
-      <p><input id="deNoxAfter" type="number" oninput="calCe()"> ppb NOx after ozone</p>
+      <p><input id="ceNoBefore" type="number" oninput="calcCe()"> ppb NO before ozone</p>
+      <p><input id="ceNoAfter" type="number" oninput="calcCe()"> ppb NO after ozone</p>
+      <p><input id="ceNoxBefore" type="number" oninput="calcCe()"> ppb NOx before ozone</p>
+      <p><input id="ceNoxAfter" type="number" oninput="calcCe()"> ppb NOx after ozone</p>
       <p>Converter efficienty: <span id="ceOut" class="result"></span></p>
       <p class="note" id="ceWork"></p>
     </div>
     <div class="card">
       <h2>Chamber Check</h2>
-      <p><input id="recStd" type="number" oninput="calcChamber()"> ppm NO cylinder</p>
-      <p><input id="reNoFlow" type="number" oninput="calcChamber()">SLPM NO flow</p>
-      <p><input id="reO3Flow" type="number" oninput="calcChamber()">SLPM ozone generator air flow</p>
+      <p><input id="rcStd" type="number" oninput="calcChamber()"> ppm NO cylinder</p>
+      <p><input id="rcNoFlow" type="number" oninput="calcChamber()"> SLPM NO flow</p>
+      <p><input id="rcO3Flow" type="number" oninput="calcChamber()"> SLPM ozone generator air flow</p>
       <p><input id="rcVol" type="number" oninput="calcChamber()"> cm³ reaction chamber volume</p>
       <p>NO in chamber: <span id="rcNo"></span></p>
       <p>Residence time: <span id="rcTime"></span></p>
-      <p>Dynamic paramter: <span id="rcPr"></span></p>
+      <p>Dynamic parameter: <span id="rcPr"></span></p>
       <p class="note" id="rcWork"></p>
     </div>
 
     <div class="card">
       <h2>Notes</h2>
       <ul>
-        <li>Flows are in SLPM, the same units af teh MFCs. Only the ratio of the flows matters for starting NO, so any unit works as long as both flows use the same one.</li>
+        <li>Flows are in SLPM, the same units as the MFCs. Only the ratio of the flows matters for starting NO, so any unit works as long as both flows use the same one.</li>
         <li>NO2 made does not include the cylinder's NO2 impurity, which Appendix F requires to be under 1ppm.</li>
         <li>Converter efficiency here is for one titration point. Appendix F's efficiency is the slope of NO2 converted against NO2 made over several points, and must be greater than 96%.</li>
         <li>Chamber check: the dynamic parameter must be at least 2.75 ppm-minutes, and the residence time under 2 minutes.</li>
