@@ -118,7 +118,7 @@
     <script>
     // Read a bo: its number, or null if it's blank
       function num(id) {
-        var text = document.getElmentById(id).value;
+        var text = document.getElementById(id).value;
         return (text == "") ? null : parseFloat(text);
       }
       // Round to a set number of decimal places
@@ -166,7 +166,7 @@
         }
         var made = clean(before - after, 1);
         out.textContent = made + " ppb";
-        work.textContent = before + " - " + after + " = " + made ++ " ppb";
+        work.textContent = before + " - " + after + " = " + made + " ppb";
       }
 
       // NO2 converted = NO2 made - (NOx before - NOx after) (Appendix F, eq. 15)
@@ -176,8 +176,8 @@
         var noA = num("ceNoAfter");
         var noxB = num("ceNoxBefore");
         var noxA = num("ceNoxAfter");
-        var out = dcoument.getElementbyId("ceOut");
-        var work = document.getElementbyId("ceWork");
+        var out = document.getElementById("ceOut");
+        var work = document.getElementById("ceWork");
         out.textContent = "";
         work.textContent = "";
         if (noB == null || noA == null || noxB == null || noxA == null) {
@@ -200,7 +200,7 @@
       function calcChamber() {
         var std = num("rcStd");
         var fNo = num("rcNoFlow");
-        var fo3 = num("rco3Flow");
+        var fO3 = num("rcO3Flow");
         var vol = num("rcVol");
         var noOut = document.getElementById("rcNo");
         var timeOut = document.getElementById("rcTime");
@@ -220,7 +220,7 @@
           work.textContent = "The flows must add up to more than 0";
           return;
         }
-        var noRc = std * fNO / flow;
+        var noRc = std * fNo / flow;
         var tR = vol / (flow * 1000);
         var pR = noRc * tR;
         noOut.textContent = clean(noRc, 2) + " ppm";
