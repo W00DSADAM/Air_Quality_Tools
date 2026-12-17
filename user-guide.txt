@@ -1,5 +1,5 @@
 AIR QUALITY TOOLS - USER GUIDE
-Version 1.5 - December 17, 2026
+Version 1.6 - December 17, 2026
 Site: https://w00dsadam.github.io/Air_Quality_Tools/
 Maintained by: Adam Woods
 
@@ -19,6 +19,7 @@ CONTENTS
   4. Unit Conversion Calculator
   4a. Air Quality Map
   4b. Gas Phase Titration Calculator
+  4c. Installing as an app and offline use
   5. Use cases
   6. How the tools were tested
   7. Test cases and results
@@ -39,9 +40,10 @@ Turn a PM2.5, PM10, ozone, SO2, CO or NO2 concentration   AQI
 into an AQI
 
 Find the overall AQI and which pollutant is driving it    AQI
-Find the concentration of each pollutant that gives a     AQI to Concentration
 
+Find the concentration of each pollutant that gives a     AQI to Concentration
 given AQI (for example, the PM2.5 level for AQI 101)
+
 Get an 8-hour ozone average from hourly readings          AQI (8-hour section)
 
 Convert solar radiation, flow, pressure, wind or          Units
@@ -49,8 +51,9 @@ temperature units
 
 Convert a sampler flow between actual and standard        Units
 conditions
-Convert between sccm and SLPM 
-Units
+
+Convert between sccm and SLPM                             Units
+
 Find the difference or percent difference between an      Units
 instrument and its reference, or an MFC's target and
 actual flow
@@ -424,6 +427,37 @@ NO after ozone should be lower than before   NO went up after ozone (NO2 Made)
 NO after ozone must be lower than before     No NO2 was made (Converter
                                              Efficiency)
 The flows must add up to more than 0         Chamber check flows are both 0
+
+==============================================================================
+4c. INSTALLING AS AN APP AND OFFLINE USE
+==============================================================================
+
+The site can be added to a phone or computer like an app. This is optional;
+it works the same in a normal browser, and nothing needs to be installed to
+use it. For a work device, check with your IT department first.
+
+  Android (Chrome)      Menu (three dots) > Add to Home screen or Install app
+  iPhone (Safari)       Share > Add to Home Screen
+  Computer (Chrome      Install icon in the address bar
+  or Edge)
+
+The first time, leave it open online for about 10 seconds so it can save its
+files. After that, the calculators, overview and this guide open without a
+connection. The live map and camera still need internet.
+
+When online, it loads the newest version by itself.
+
+Tested on: an Android phone in airplane mode (AQI Calculator), and every page
+in Chrome at phone size with the connection off. Not yet tested on an iPhone.
+
+For each new release (site maintainer)
+--------------------------------------
+
+  1. In sw.js, change the version in the first line, for example from
+     aq-tools-v1.6 to aq-tools-v1.7.
+  2. Add any new page or file to the FILES list in sw.js. The names must match
+     exactly; one wrong name stops offline use from installing.
+  3. Add the manifest and service worker lines to the head of any new page.
 
 ==============================================================================
 5. USE CASES
@@ -1207,6 +1241,8 @@ Chamber, volume box cleared         (blank)             (blank)             PASS
   - Difference / Percent Difference compares one pair of readings. The MFC
     spreadsheet's average difference, r2, slope and intercept use all the
     points together and are not calculated here.
+ - Offline, the app shows the last copy it saved. The live map and camera
+    need internet.
 
 ==============================================================================
 9. SOURCES
@@ -1261,4 +1297,7 @@ Dec 2026    Version 1.4. Added CO (8-hour) and NO2 (1-hour) to the AQI and
             temperature, pressure, solar, and both MFCs; the MFC options
             match the MFC verification spreadsheet). Added the Gas Phase
             Titration calculator. 44 tests added (272 total).
+            Version 1.6. The site can now be installed as an app on phones
+            and computers, and the calculators work offline. The menu wraps
+            on narrow screens. No calculator math changed (272 tests).
 
