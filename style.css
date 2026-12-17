@@ -29,6 +29,7 @@
 }
 .topnav {
   display: flex;
+  flex-wrap: wrap;
   gap: 20px;
   padding: 12px 0;
   margin-bottom: 20px;
