@@ -35,7 +35,11 @@ Web calculators that apply EPA's Air Quality Index (AQI) rules the same way ever
 
 | File | Purpose |
 |---|---|
+| `index.html` | Home page with links to every tool |
 | `nowcast.html`, `aqi.html`, `reverse.html`, `units.html`, `gpt.html`, `map.html` | The tools |
+| `overview.html` | One-page summary for sharing |
+| `user-guide.txt` | Full instructions and test results |
+| `style.css`, `favicon.svg` | Shared styles and site icon |
 
 ## Sources
 
