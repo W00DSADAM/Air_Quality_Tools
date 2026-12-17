@@ -1,7 +1,7 @@
 {
-"name": "Air quality Tools",
-  "short_name": "Tools",
-  "description": "AQI, Nowcast, unit conversion and GPT calculators",
+"name": "Air Quality Tools",
+  "short_name": "AQ Tools",
+  "description": "AQI, NowCast, unit conversion and GPT calculators",
   "start_url": "index.html",
   "scope": "./",
   "display": "standalone",
