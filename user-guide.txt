@@ -1,9 +1,9 @@
 AIR QUALITY TOOLS - USER GUIDE
-Version 1.4 - December 8, 2026
+Version 1.5 - December 17, 2026
 Site: https://w00dsadam.github.io/Air_Quality_Tools/
 Maintained by: Adam Woods
 
-This guide explains how to use the four calculators on the Air Quality Tools
+This guide explains how to use the five calculators on the Air Quality Tools
 site, what their messages mean, which EPA rules they follow, and how they were
 tested. The test results at the end show the input, the expected answer worked
 out independently, the answer the tool gave, and whether they matched.
@@ -18,6 +18,7 @@ CONTENTS
   3a. AQI to Concentration Calculator
   4. Unit Conversion Calculator
   4a. Air Quality Map
+  4b. Gas Phase Titration Calculator
   5. Use cases
   6. How the tools were tested
   7. Test cases and results
@@ -33,16 +34,30 @@ If you need to...                                         Use
 --------------------------------------------------------  --------------------
 Get the current hourly AQI from the last 12 hours of      NowCast
 PM2.5 or PM10
+
 Turn a PM2.5, PM10, ozone, SO2, CO or NO2 concentration   AQI
 into an AQI
+
 Find the overall AQI and which pollutant is driving it    AQI
 Find the concentration of each pollutant that gives a     AQI to Concentration
+
 given AQI (for example, the PM2.5 level for AQI 101)
 Get an 8-hour ozone average from hourly readings          AQI (8-hour section)
+
 Convert solar radiation, flow, pressure, wind or          Units
 temperature units
+
 Convert a sampler flow between actual and standard        Units
 conditions
+Convert between sccm and SLPM 
+Units
+Find the difference or percent difference between an      Units
+instrument and its reference, or an MFC's target and
+actual flow
+
+Work out NO, NO2, converter efficiency or the reaction    GPT
+chamber check for a gas phase titration
+
 See live monitor readings across Idaho                    Map (Idaho DEQ)
 
 ==============================================================================
@@ -248,14 +263,23 @@ Card                    Units                     Shown to
 ----------------------  ------------------------  ------------------------------
 Solar radiation         kW/m2, W/m2               kW: 2 decimals; W: whole
                                                   number
+
 Flow                    cc/min, LPM               LPM: 3 decimals; cc/min: whole
                                                   number
+
 Pressure                mmHg, mbar, psia          mmHg and mbar: 1 decimal;
                                                   psia: 3
+
 Wind speed              m/s, mph, knots, km/h     1 decimal
+
 Temperature             C, F                      1 decimal
+
 Wind direction          degrees to compass point  16 points (N, NNE, NE...)
+
 Actual/standard flow    LPM, SLPM                 2 decimals
+
+Standard flow           sccm, SLPM                SLPM: 4 decimals; sccm: 1
+                                                  decimal
 
   - Wind direction: each compass point covers 22.5 degrees. An exact boundary
     goes to the next point clockwise (11.25 is NNE). Values outside 0-360 show
@@ -274,6 +298,63 @@ Actual/standard flow    LPM, SLPM                 2 decimals
     a perfect vacuum). The flow card needs a pressure above 0 mmHg and
     explains why if it can't give a result.
 
+Standard flow
+-------------
+
+Converts sccm and SLPM, which are both at standard conditions: 1 SLPM = 1000
+sccm. This is not the same as the Flow card (actual cc/min and LPM) or the
+Actual / Standard Flow card, which needs temperature and pressure to go
+between actual LPM and standard SLPM.
+
+Difference / Percent Difference
+-------------------------------
+
+Compares an instrument with its reference. Pick the comparison type, then
+type the two readings. The card shows the difference in units, the percent
+difference, and the equation with your numbers.
+
+Type                          Boxes                         Percent
+----------------------------  ----------------------------  ------------------
+Analyzer vs calibrator (gas)  Analyzer reading, calibrator  Divided by the
+                              concentration                 reference, 1 dec.
+Sensor vs reference monitor   Sensor reading, reference     Divided by the
+                              monitor reading               reference, 1 dec.
+BAM flow vs reference flow    LPM                           Divided by the
+                                                            reference, 1 dec.
+Temperature vs reference      C                             Not used
+Pressure vs reference         mmHg                          Not used
+Solar radiation sensor vs     kW/m2 or W/m2 (Units          Divided by the
+reference                     dropdown)                     reference, 1 dec.
+MFC 10 SLPM: target vs        SLPM                          Divided by the
+actual flow                                                 target, 2 dec.
+MFC 0.10 SLPM: target vs      SLPM                          Divided by the
+actual flow                                                 target, 2 dec.
+
+  - Difference = measured - reference (for the MFCs, target - actual).
+  - Percent difference = (measured - reference) / reference x 100, as in
+    EPA's one-point QC and flow rate checks (40 CFR Part 58, Appendix A).
+  - The MFC options divide by the MFC target instead, and show 2 decimals,
+    to match the MFC verification spreadsheet (for example, 2.443 vs 2.416 is
+    +1.11%).
+  - Temperature and pressure are judged by the difference in units, like the
+    BAM calibration form (for example, -7.8 vs -7.35 C is -0.45 C). A percent
+    of a C reading changes with the weather and can't be worked out at 0 C.
+  - A + means the instrument reads high. For the MFC options, a + means the
+    MFC delivered less than its target.
+  - Solar radiation: pick kW/m2 or W/m2 first, then type. The box labels show
+    the unit. Changing the unit relabels the boxes; it does not convert
+    numbers already typed. The difference is shown in both units.
+  - A reference (or MFC target) of 0 or less shows a message instead of a
+    percent, because the percent would divide by zero. The difference is
+    still shown.
+
+Message                                      Meaning
+-------------------------------------------  ---------------------------------
+The reference must be above 0                The reference is 0 or negative
+The target must be above 0                   The MFC target is 0 or negative
+This check is judged by the difference, not  Temperature or pressure was
+a percent.                                   picked
+
 ==============================================================================
 4a. AIR QUALITY MAP (MAP.HTML)
 ==============================================================================
@@ -288,6 +369,61 @@ site only displays it. The map page also shows the ALERTWest camera system.
     loading inside another page, so it opens in its own tab.
   - The map is not covered by this site's test cases. It is DEQ's live
     data, not a calculation done here.
+
+==============================================================================
+4b. GAS PHASE TITRATION CALCULATOR (GPT.HTML)
+==============================================================================
+
+Four calculators for an NO2 calibration by gas phase titration (40 CFR Part
+50, Appendix F). Each card stands on its own: type in its boxes and the
+result updates. Flows are in sccm (standard cm3/min), the units Appendix F
+uses. To convert the MFCs' SLPM, multiply by 1000 (0.05 SLPM = 50 sccm) or
+use the Standard Flow card on the Units page.
+
+Card                   You type                     You get
+---------------------  ---------------------------  --------------------------
+Starting NO            NO cylinder (ppm), NO flow,  NO at the output manifold
+                       total flow (sccm)            (ppb)
+NO2 Made               NO before and after ozone    NO2 made (ppb)
+                       (ppb)
+Converter Efficiency   NO and NOx, before and       Percent
+                       after ozone (ppb)
+Chamber Check          NO cylinder (ppm), NO flow,  NO in the chamber (ppm),
+                       ozone generator air flow     residence time (min),
+                       (sccm), chamber volume       dynamic parameter
+                       (cm3)                        (ppm-min), pass or fail
+
+Rules it follows
+----------------
+
+  - Starting NO = cylinder x NO flow / total flow x 1000 (Appendix F, eq. 9).
+    Only the ratio of the flows matters, so any flow unit works as long as
+    both use the same one.
+  - NO2 made = NO before ozone - NO after ozone (eq. 13). The cylinder's NO2
+    impurity is not included; Appendix F requires it to be under 1 ppm.
+  - NO2 converted = NO2 made - (NOx before - NOx after) (eq. 15). Converter
+    efficiency = NO2 converted / NO2 made x 100. This is for one titration
+    point. Appendix F's efficiency is the slope over several points, and must
+    be greater than 96%.
+  - NO in chamber = cylinder x NO flow / (ozone flow + NO flow) (eq. 3).
+    Residence time = chamber volume / (ozone flow + NO flow) (eq. 4); sccm is
+    the same as cm3/min. Dynamic parameter = NO in chamber x residence time
+    (eq. 2).
+  - Chamber check passes when the residence time is under 2 minutes and the
+    dynamic parameter is at least 2.75 ppm-minutes. Each shows green for pass
+    and red for fail.
+
+Messages
+--------
+
+Message                                      Meaning
+-------------------------------------------  ---------------------------------
+Total flow must be above 0                   Total flow is 0 or negative
+NO flow can't be more than the total flow    NO flow is larger than total flow
+NO after ozone should be lower than before   NO went up after ozone (NO2 Made)
+NO after ozone must be lower than before     No NO2 was made (Converter
+                                             Efficiency)
+The flows must add up to more than 0         Chamber check flows are both 0
 
 ==============================================================================
 5. USE CASES
@@ -332,6 +468,30 @@ G. Find the concentration that reaches an AQI level
       Groups.
    3. Read each pollutant's value. PM2.5 at AQI 101 is 35.5 ug/m3.
 
+H. Check an MFC against the reference standard
+   1. Open Units, Difference / Percent Difference card.
+   2. Pick MFC 10 SLPM or MFC 0.10 SLPM.
+   3. Type the MFC target flow and the reference standard's actual flow, in
+      SLPM, from the verification sheet. 2.443 and 2.416 give +0.027 SLPM
+      and +1.11%, the same as the spreadsheet.
+
+I. Check a BAM temperature or pressure sensor
+   1. Open Units, Difference / Percent Difference card.
+   2. Pick Temperature or Pressure, then type the BAM reading and the
+      reference reading.
+   3. Compare the difference with the tolerance on the calibration form
+      (for example, -0.45 C against +/- 2.1 C).
+
+J. Set up and check a gas phase titration
+   1. Open GPT. Convert the MFC flows to sccm if needed (Units, Standard
+      Flow card: 0.05 SLPM = 50 sccm).
+   2. Starting NO: cylinder ppm, NO flow and total flow give the NO at the
+      output manifold.
+   3. Chamber Check: confirm the residence time is under 2 minutes and the
+      dynamic parameter is at least 2.75 ppm-min (both green).
+   4. After each ozone step, use NO2 Made and Converter Efficiency with the
+      analyzer's NO and NOx readings.
+
 ==============================================================================
 6. HOW THE TOOLS WERE TESTED
 ==============================================================================
@@ -348,8 +508,13 @@ EPA rules and the unit definitions, not taken from the tools themselves.
     missing hours, the 2-of-3 rule, readings below -10, all-negative readings,
     past 500, PM10, and pasting.
   - Units: every card in both directions, known reference values, compass
-    boundaries, and actual/standard flow at several temperatures and
-    pressures.
+    boundaries, actual/standard flow at several temperatures and pressures,
+    standard flow, and every difference / percent difference type. The MFC
+    cases are rows from the MFC verification spreadsheet, and the
+    temperature and pressure cases are from the BAM calibration form.
+  - GPT: each calculator with worked values checked by hand against the
+    Appendix F equations, pass and fail cases for both chamber limits, and
+    impossible inputs.
   - AQI to Concentration: the bottom and top of each table, where tables
     start and stop being used, gray (skipped AQI) badges, the cases where
     AirNow's number would give the wrong AQI, the category display, and bad
@@ -366,13 +531,15 @@ Tool                   Cases     Passed
 ---------------------  --------  --------
 AQI                    110       110
 NowCast                13        13
-Units                  63        63
+Units                  92        92
 AQI to Concentration   42        42
-Total                  228       228
+GPT                    15        15
+Total                  272       272
 
 Test dates: November 25, 2026; AQI to Concentration December 8, 2026; CO
-and NO2 December 9, 2026. To re-test by hand, type any input below into the
-live page and compare.
+and NO2 December 9, 2026; standard flow, difference / percent difference
+and GPT December 17, 2026. To re-test by hand, type any input below into
+the live page and compare.
 
 Comparison with AirNow's AQI to Concentration calculator (December 8, 2026):
 22 AQI values (0, 1, 25, 50, 51, 75, 100, 101, 125, 150, 151, 175, 200, 201,
@@ -919,6 +1086,106 @@ Change temperature from 25 to 0 C   18.2                18.2                PASS
 after entering 16.67 LPM
 [Recalculates the last direction
 used]
+Standard flow
+
+Input                               Expected            Actual              Result
+----------------------------------  ------------------  ------------------  ------
+50 sccm [sccm to SLPM]              0.05                0.05                PASS
+9.6 sccm [Matches MFC sheet]        0.0096              0.0096              PASS
+0.0242 SLPM [SLPM to sccm]          24.2                24.2                PASS
+5 SLPM [SLPM to sccm]               5000                5000                PASS
+(blank) sccm [Box cleared]          (blank)             (blank)             PASS
+
+Difference / Percent Difference
+
+Input                               Expected            Actual              Result
+----------------------------------  ------------------  ------------------  ------
+Gas 98 vs 90 [EPA training          +8 | +8.9%          +8 | +8.9%          PASS
+example]
+Gas 81 vs 90 [Reads low]            -9 | -10.0%         -9 | -10.0%         PASS
+Gas 1.2 vs 1.1 [Rounding tidied]    +0.1 | +9.1%        +0.1 | +9.1%        PASS
+Gas 5 vs 0 [Reference of 0]         +5 | The reference  +5 | The reference  PASS
+                                    must be above 0     must be above 0
+Sensor 12.5 vs 10.2                 +2.3 | +22.5%       +2.3 | +22.5%       PASS
+BAM flow 16.95 vs 16.67             +0.28 LPM | +1.7%   +0.28 LPM | +1.7%   PASS
+Temperature -7.8 vs -7.35 [Matches  -0.45 C | Not used  -0.45 C | Not used  PASS
+BAM form]
+Temperature 20.2 vs 20              +0.2 C | Not used   +0.2 C | Not used   PASS
+Pressure 647 vs 649.3 [Matches BAM  -2.3 mmHg | Not     -2.3 mmHg | Not     PASS
+form]                               used                used
+Pressure 760 vs 760                 0 mmHg | Not used   0 mmHg | Not used   PASS
+Solar (kW/m2) 0.812 vs 0.800        +0.012 kW/m2 (+12   +0.012 kW/m2 (+12   PASS
+[kW/m2]                             W/m2) | +1.5%       W/m2) | +1.5%
+Solar (W/m2) 812 vs 800 [W/m2]      +12 W/m2 (+0.012    +12 W/m2 (+0.012    PASS
+                                    kW/m2) | +1.5%      kW/m2) | +1.5%
+Solar (W/m2) 5 vs 0 [Reference of   +5 W/m2 (+0.005     +5 W/m2 (+0.005     PASS
+0]                                  kW/m2) | The        kW/m2) | The
+                                    reference must be   reference must be
+                                    above 0             above 0
+MFC 10 SLPM 2.443 vs 2.416          +0.027 SLPM |       +0.027 SLPM |       PASS
+[Matches MFC sheet]                 +1.11%              +1.11%
+MFC 10 SLPM 0.945 vs 0.955          -0.01 SLPM |        -0.01 SLPM |        PASS
+[Matches MFC sheet]                 -1.06%              -1.06%
+MFC 10 SLPM 8.593 vs 8.598          -0.005 SLPM |       -0.005 SLPM |       PASS
+[Matches MFC sheet]                 -0.06%              -0.06%
+MFC 0.10 SLPM 0.0242 vs 0.0243      -0.0001 SLPM |      -0.0001 SLPM |      PASS
+[Matches MFC sheet]                 -0.41%              -0.41%
+MFC 0.10 SLPM 0.0479 vs 0.048       -0.0001 SLPM |      -0.0001 SLPM |      PASS
+[Matches MFC sheet]                 -0.21%              -0.21%
+MFC 0.10 SLPM 0.0715 vs 0.0714      +0.0001 SLPM |      +0.0001 SLPM |      PASS
+[Matches MFC sheet]                 +0.14%              +0.14%
+MFC 0.10 SLPM 0.0096 vs 0.0096      0 SLPM | 0.00%      0 SLPM | 0.00%      PASS
+[Matches MFC sheet]
+MFC 10 SLPM 0 vs 1 [Target of 0]    -1 SLPM | The       -1 SLPM | The       PASS
+                                    target must be      target must be
+                                    above 0             above 0
+Temperature (blank) vs 20 [Box      (blank)             (blank)             PASS
+blank]
+Solar, Units set to W/m2 [Labels]   Solar radiation     Solar radiation     PASS
+                                    sensor (W/m2)       sensor (W/m2)
+Switch from Solar to BAM flow       Units line hidden   Units line hidden   PASS
+[Units line]
+
+Gas Phase Titration
+-------------------
+
+Flows are in sccm.
+
+Input                               Expected            Actual              Result
+----------------------------------  ------------------  ------------------  ------
+Starting NO 50 ppm, 50 / 5000 sccm  500 ppb             500 ppb             PASS
+Starting NO 80 ppm, 24.2 / 4827     401.1 ppb           401.1 ppb           PASS
+sccm
+Starting NO 50 ppm, 6000 / 5000     NO flow can't be    NO flow can't be    PASS
+sccm [NO flow over total]           more than the       more than the
+                                    total flow          total flow
+Starting NO 50 ppm, 50 / 0 sccm     Total flow must be  Total flow must be  PASS
+[Total flow 0]                      above 0             above 0
+NO2 Made 450 -> 50 ppb              400 ppb             400 ppb             PASS
+NO2 Made 412.3 -> 102.1 ppb         310.2 ppb           310.2 ppb           PASS
+NO2 Made 450 -> 460 ppb [NO went    NO after ozone      NO after ozone      PASS
+up]                                 should be lower     should be lower
+                                    than before         than before
+Converter eff. NO 450 -> 50, NOx    97.0%               97.0%               PASS
+460 -> 448
+Converter eff. NO 450 -> 50, NOx    95.0%               95.0%               PASS
+460 -> 440
+Converter eff. NO 450 -> 450, NOx   NO after ozone      NO after ozone      PASS
+460 -> 448 [No NO2 made]            must be lower than  must be lower than
+                                    before              before
+Chamber 50 ppm, 50 + 200 sccm, 200  10 ppm | 0.8 min    10 ppm | 0.8 min    PASS
+cm3 [Both pass]                     pass | 8 ppm-min    pass | 8 ppm-min
+                                    pass                pass
+Chamber 50 ppm, 50 + 200 sccm, 50   10 ppm | 0.2 min    10 ppm | 0.2 min    PASS
+cm3 [P_R too low]                   pass | 2 ppm-min    pass | 2 ppm-min
+                                    fail                fail
+Chamber 50 ppm, 50 + 200 sccm, 600  10 ppm | 2.4 min    10 ppm | 2.4 min    PASS
+cm3 [t_R too long]                  fail | 24 ppm-min   fail | 24 ppm-min
+                                    pass                pass
+Chamber 50 ppm, 0 + 0 sccm, 200     The flows must add  The flows must add  PASS
+cm3 [No flow]                       up to more than 0   up to more than 0
+Chamber, volume box cleared         (blank)             (blank)             PASS
+[Results clear]
 
 ==============================================================================
 8. LIMITS
@@ -934,6 +1201,12 @@ used]
   - AQI to Concentration can differ from AirNow's AQI to Concentration
     calculator by one step (1 ug/m3, 1 ppb or 0.1 ppm) for PM10, ozone,
     1-hour SO2, CO and NO2. See section 3a.
+  - GPT converter efficiency is for one titration point. Appendix F's
+    efficiency is the slope of NO2 converted against NO2 made over several
+    points. See section 4b.
+  - Difference / Percent Difference compares one pair of readings. The MFC
+    spreadsheet's average difference, r2, slope and intercept use all the
+    points together and are not calculated here.
 
 ==============================================================================
 9. SOURCES
@@ -946,6 +1219,13 @@ used]
     https://www.ecfr.gov/current/title-40/chapter-I/subchapter-C/part-50
   - 40 CFR 50.3 - Standard conditions, 25 C and 760 mmHg. 
     https://www.ecfr.gov/current/title-40/chapter-I/subchapter-C/part-50/section-50.3
+  - 40 CFR Part 50, Appendix F - Gas phase titration for NO2 calibration
+    (equations 2-4, 9, 13 and 15; dynamic parameter and converter
+    efficiency limits).
+    https://www.ecfr.gov/current/title-40/chapter-I/subchapter-C/part-50
+  - 40 CFR Part 58, Appendix A - Percent difference for one-point QC and
+    flow rate checks (equation 1).
+    https://www.ecfr.gov/current/title-40/chapter-I/subchapter-C/part-58
   - EPA AirNow - NowCast method and AQI calculator.
     https://www.airnow.gov/aqi/aqi-calculator-concentration/
   - EPA AirNow - AQI to Concentration calculator, used for the comparison in
@@ -976,4 +1256,9 @@ Dec 2026    Version 1.3. Added the AQI to Concentration calculator, checked
 Dec 2026    Version 1.4. Added CO (8-hour) and NO2 (1-hour) to the AQI and
             AQI to Concentration calculators, checked against both AirNow
             calculators. Added a README. 49 tests added (228 total).
+            Version 1.5. Units: added a Standard Flow card (sccm/SLPM) and a
+            Difference / Percent Difference card (gas, sensor, BAM flow,
+            temperature, pressure, solar, and both MFCs; the MFC options
+            match the MFC verification spreadsheet). Added the Gas Phase
+            Titration calculator. 44 tests added (272 total).
 
