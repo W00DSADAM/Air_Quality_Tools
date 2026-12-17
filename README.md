@@ -1,6 +1,6 @@
 # Air Quality Tools
 
-Web calculators that apply EPA's Air Quality Index (AQI) rules the same way every time and show their work. There's nothing to install: open the live site in any web browser.
+Web calculators that apply EPA's Air Quality Index (AQI) rules the same way every time and show their work. There's nothing to install: Open the live site in any web browser, or install it as an app that works offline.
 
 **Live site:** https://w00dsadam.github.io/Air_Quality_Tools/
 
@@ -14,6 +14,16 @@ Web calculators that apply EPA's Air Quality Index (AQI) rules the same way ever
 | [Unit Conversion](https://w00dsadam.github.io/Air_Quality_Tools/units.html) | Solar radiation, flow, standard flow (sccm/SLPM), pressure, wind speed and direction, temperature, actual-to-standard flow, and difference / percent difference checks (gas, sensors, BAM flow, temperature, pressure, solar, MFCs) |
 | [Gas Phase Titration](https://w00dsadam.github.io/Air_Quality_Tools/gpt.html) | Starting NO, NO2 made, converter efficiency, and the reaction chamber check for an NO2 calibration (40 CFR Part 50, Appendix F) |
 | [Air Quality Map](https://w00dsadam.github.io/Air_Quality_Tools/map.html) | Idaho DEQ's live air monitoring map and ALERTWest cameras, shown inside the site |
+
+## Install as an app (optional)
+
+Nothing needs to be installed to use the tools. For a work device, check with your IT department first.
+
+- **Android (Chrome):** menu (⋮), then **Add to Home screen** or **Install app**
+- **iPhone (Safari):** Share, then **Add to Home Screen**
+- **Computer (Chrome or Edge):** the install icon in the address bar
+
+Leave it open online for about 10 seconds the first time. After that, the calculators work offline. The live map and camera need internet.
 
 ## Documentation
 
@@ -40,6 +50,8 @@ Web calculators that apply EPA's Air Quality Index (AQI) rules the same way ever
 | `overview.html` | One-page summary for sharing |
 | `user-guide.txt` | Full instructions and test results |
 | `style.css`, `favicon.svg` | Shared styles and site icon |
+| `manifest.json`, `icon-180.png`, `icon-192.png`, `icon-512.png` | App name, colors and icons for installing |
+| `sw.js` | Offline use; change its version number with each release |
 
 ## Sources
 
