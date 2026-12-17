@@ -131,7 +131,7 @@
     <p class="note" id="flowMsg"></p>
       </div>
       <div class="card">
-    <h2>Percent difference</h2>
+    <h2>Difference / Percent difference</h2>
     <p><select id="pdType" onchange="pdLabels()">
       <option value="gas">Analyzer vs calibrator (gas)</option>
       <option value="sensor">Sensor vs reference monitor</option>
@@ -159,6 +159,9 @@
         <li>Results are rounded for display, so very small values can show as 0.</li>
         <li>Wind direction: each compass point covers 22.5°. An exact boundary goes to the next point clockwise.</li>
         <li>Standard flow uses EPA reference conditions, 25 °C and 760 mmHg (40 CFR 50.3). PM2.5 and lead are reported at local conditions, not standard.</li>
+        <li>Standard Flow converts sccm and SLPM, which are both at standard conditions (1 SLPM = 1000 sccm). To go between actual LPM and standard SLPM, use the Actual / Standard Flow card, which needs temperature and pressure.</li>
+        <li>Percent difference = (measured − reference) ÷ reference × 100, as in EPA's QC checks (40 CFR Part 58, Appendix A). The MFC options divide by the MFC target instead and show 2 decimals, to match the MFC verification spreadsheet. Temperature and pressure show only the difference.</li>
+        <li>A + means the instrument reads high. For the MFC options, a + means the MFC delivered less than its target.</li>
         <li>Full details and test results: <a href="user-guide.txt">user guide</a>.</li>
         </ul>
       </div>
