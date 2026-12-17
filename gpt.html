@@ -69,8 +69,8 @@
     <div class="card">
       <h2>Starting NO</h2>
       <p><input id="noStd" type="number" oninput="calcStart()"> ppm NO cylinder</p>
-      <p><input id="noFlow" type="number" oninput="calcStart()"> SLPM NO flow</p>
-      <p><input id="totalFlow" type="number" oninput="calcStart()"> SLPM total flow</p>
+      <p><input id="noFlow" type="number" oninput="calcStart()"> Sccm NO flow</p>
+      <p><input id="totalFlow" type="number" oninput="calcStart()"> Sccm total flow</p>
       <p>Starting NO: <span id="startOut" class="result"></span></p>
       <p class="note" id="startWork"></p>
     </div>
@@ -95,8 +95,8 @@
     <div class="card">
       <h2>Chamber Check</h2>
       <p><input id="rcStd" type="number" oninput="calcChamber()"> ppm NO cylinder</p>
-      <p><input id="rcNoFlow" type="number" oninput="calcChamber()"> SLPM NO flow</p>
-      <p><input id="rcO3Flow" type="number" oninput="calcChamber()"> SLPM ozone generator air flow</p>
+      <p><input id="rcNoFlow" type="number" oninput="calcChamber()"> Sccm NO flow</p>
+      <p><input id="rcO3Flow" type="number" oninput="calcChamber()"> Sccm ozone generator air flow</p>
       <p><input id="rcVol" type="number" oninput="calcChamber()"> cm³ reaction chamber volume</p>
       <p>NO in chamber: <span id="rcNo"></span></p>
       <p>Residence time: <span id="rcTime"></span></p>
@@ -107,7 +107,7 @@
     <div class="card">
       <h2>Notes</h2>
       <ul>
-        <li>Flows are in SLPM, the same units as the MFCs. Only the ratio of the flows matters for starting NO, so any unit works as long as both flows use the same one.</li>
+        <li>Flows are in sccm (standard cm³/min), the units Appendix F uses. To convert the MFCs' SLPM, multiply by 1000 (0.05 SLPM = 50 sccm), or use the Standard Flow card on the Units page. Only the ratio of the flows matters for starting NO, so any unit works as long as both flows use the same one.</li>
         <li>NO2 made does not include the cylinder's NO2 impurity, which Appendix F requires to be under 1ppm.</li>
         <li>Converter efficiency here is for one titration point. Appendix F's efficiency is the slope of NO2 converted against NO2 made over several points, and must be greater than 96%.</li>
         <li>Chamber check: the dynamic parameter must be at least 2.75 ppm-minutes, and the residence time under 2 minutes.</li>
@@ -215,20 +215,20 @@
         if (std == null || fNo == null || fO3 == null || vol == null) {
           return;
         }
-        var flow = fO3 + fNo; //SLPM
+        var flow = fO3 + fNo; // sccm, the same as cm³/min
         if (flow <=0) {
           work.textContent = "The flows must add up to more than 0";
           return;
         }
         var noRc = std * fNo / flow;
-        var tR = vol / (flow * 1000);
+        var tR = vol / flow;
         var pR = noRc * tR;
         noOut.textContent = clean(noRc, 2) + " ppm";
         timeOut.textContent = clean(tR, 2) + " min " + ((tR < 2) ? "(pass, under 2)" : "(fail, must be under 2)");
         timeOut.className = (tR < 2) ? "pass" : "fail";
         prOut.textContent = clean(pR, 2) + " ppm-min " + ((pR >= 2.75) ? "(pass, at least 2.75)" : "(fail, must be at least 2.75)"); 
         prOut.className = (pR >= 2.75) ? "pass" : "fail";
-        work.textContent = "Flows add to " + clean(flow, 4) + " SLPM (" + clean(flow * 1000, 1) + " cm³/min). " + "Dynamic parameter = " + clean(noRc, 2) + " ppm × " + clean(tR, 2) + " min.";
+        work.textContent = "Flows add to " + clean(flow, 4) + " sccm (" + clean(flow * 1000, 1) + " cm³/min). " + "Dynamic parameter = " + clean(noRc, 2) + " ppm × " + clean(tR, 2) + " min.";
       }
     </script>
   </body>
