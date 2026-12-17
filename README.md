@@ -1,6 +1,6 @@
 # Air Quality Tools
 
-Web calculators that apply EPA's Air Quality Index (AQI) rules the same way every time and show their work. There's nothing to install: Open the live site in any web browser, or install it as an app that works offline.
+Web calculators that apply EPA's Air Quality Index (AQI) rules the same way every time and show their work. Open the live site in any web browser, or install it as an app that works offline.
 
 **Live site:** https://w00dsadam.github.io/Air_Quality_Tools/
 
