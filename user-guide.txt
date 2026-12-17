@@ -1241,7 +1241,7 @@ Chamber, volume box cleared         (blank)             (blank)             PASS
   - Difference / Percent Difference compares one pair of readings. The MFC
     spreadsheet's average difference, r2, slope and intercept use all the
     points together and are not calculated here.
- - Offline, the app shows the last copy it saved. The live map and camera
+  - Offline, the app shows the last copy it saved. The live map and camera
     need internet.
 
 ==============================================================================
