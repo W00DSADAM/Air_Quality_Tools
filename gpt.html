@@ -228,7 +228,7 @@
         timeOut.className = (tR < 2) ? "pass" : "fail";
         prOut.textContent = clean(pR, 2) + " ppm-min " + ((pR >= 2.75) ? "(pass, at least 2.75)" : "(fail, must be at least 2.75)"); 
         prOut.className = (pR >= 2.75) ? "pass" : "fail";
-        work.textContent = "Flows add to " + clean(flow, 4) + " sccm (" + clean(flow * 1000, 1) + " cm³/min). " + "Dynamic parameter = " + clean(noRc, 2) + " ppm × " + clean(tR, 2) + " min.";
+        work.textContent = "Flows add to " + clean(flow, 1) + " sccm. " + "Dynamic parameter = " + clean(noRc, 2) + " ppm × " + clean(tR, 2) + " min.";
       }
     </script>
   </body>
