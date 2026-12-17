@@ -96,7 +96,7 @@
       <div class="card">
         <h2>Standard Flow</h2>
         <p><input id="sccm" type="number" oninput="fromSccm()"> sccm</p>
-        <p><input id="stdSlpm" type="number" oninput="from StdSlpm()"> SLPM</p>
+        <p><input id="stdSlpm" type="number" oninput="fromStdSlpm()"> SLPM</p>
       </div>
       <div class="card">
     <h2>Pressure</h2>
@@ -245,7 +245,7 @@
      if (text == "") {
        document.getElementById("stdSlpm").value = "";
      } else {
-       document.getElementById(stdSLPM).value = clean(parseFloat(text) / 1000, 4);
+       document.getElementById("stdSlpm").value = clean(parseFloat(text) / 1000, 4);
      }
    }
    // SLPM to sccm
@@ -254,7 +254,7 @@
      if (text == "") {
        document.getElementById("sccm").value = "";
      } else {
-       document.getElmentById("sccm").value = clean(parseFlost(text) * 1000, 1);
+       document.getElementById("sccm").value = clean(parseFloat(text) * 1000, 1);
      }
    }
    // How many m/s are in 1 of each unit
