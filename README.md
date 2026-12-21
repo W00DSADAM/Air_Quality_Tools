@@ -56,6 +56,10 @@ Leave it open online for about 10 seconds the first time. After that, the calcul
 | `manifest.json`, `icon-180.png`, `icon-192.png`, `icon-512.png` | App name, colors and icons for installing |
 | `sw.js` | Offline use; change its version number with each release |
 
+## AI usage disclosure
+
+This site and its documentation were created with the assistance of Claude (Anthropic) using prompts that asked it to write and revise the HTML, CSS and JavaScript for each tool from EPA regulations (40 CFR Parts 50 and 58), AirNow's public calculators and the eSIMS form layouts; to design the test cases; and to draft the documentation. All calculations were checked by 305 documented test cases, and all code and information has been reviewed and edited for accuracy by Adam Woods.
+
 ## Sources
 
 - [40 CFR Part 58, Appendix G](https://www.ecfr.gov/current/title-40/part-58): AQI breakpoints (2024 update) and reporting rules
