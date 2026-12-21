@@ -3,7 +3,7 @@ Version 1.7 - December 21, 2026
 Site: https://w00dsadam.github.io/Air_Quality_Tools/
 Maintained by: Adam Woods
 
-This guide explains how to use the five calculators on the Air Quality Tools
+This guide explains how to use the six tools on the Air Quality Tools
 site, what their messages mean, which EPA rules they follow, and how they were
 tested. The test results at the end show the input, the expected answer worked
 out independently, the answer the tool gave, and whether they matched.
@@ -1304,7 +1304,7 @@ Chamber 50 ppm, 0 + 0 sccm, 200     The flows must add  The flows must add  PASS
 cm3 [No flow]                       up to more than 0   up to more than 0
 Chamber, volume box cleared         (blank)             (blank)             PASS
 [Results clear]
-ield Check Forms (BAM-1020)
+Field Check Forms (BAM-1020)
 ----------------------------
 
 Diff columns: % Diff | Design Value % Diff for flow.
