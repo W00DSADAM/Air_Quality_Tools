@@ -472,12 +472,90 @@
         show("cmpDiff", d.toFixed(2), d > 1);
       }
     }
+    // Save every box on this device
+    function saveForm() {
+      var data = {};
+      var boxes = document.querySelectorAll("#bamForm input, #bamForm textarea");
+      for (var i = 0; i < boxes.length; i++) {
+        data[boxes[i].id] = (boxes[i].type == "checkbox") ? boxes[i].checked : boxes[i].value;
+      }
+      try {
+        localStorage.setItem(SAVE_KEY, JSON.stringify(data));
+        document.getElementById("saveNote").textContent = "Saved on this device at " + new Date().toLocaleTimeString();
+      } catch (e) {
+        document.getElementById("saveNote").textContent = "Couldn't save on this device. Save a PDF before closing.";
+      }
+    }
+
+    // Put a saved form back in the boxes
+    function loadForm() {
+      var saved = null;
+      try {
+        saved = localStorage.getItem(SAVE_KEY);
+      } catch (e) {
+        return;
+      }
+      if (saved == null) {
+        return;
+      }
+      var data = JSON.parse(saved);
+      for (var id in data) {
+        var box = document.getElementById(id);
+        if (box == null) {
+          continue;
+        }
+        if (box.type == "checkbox") {
+          box.checked = data[id];
+        } else {
+          box.value = data[id];
+        }
+      }
+      document.getElementById("saveNote").textContent = "Your saved form was restored.";
+    }
+
+    // Clear the form after asking
+    function newForm() {
+      if (!confirm("Clear this form and start a new one? Save a PDF first if you need it.")) {
+        return;
+      }
+      try {
+        localStorage.removeItem(SAVE_KEY);
+      } catch (e) { }
+      var boxes = document.querySelectorAll("#bamForm input, #bamForm textarea");
+      for (var i = 0; i < boxes.length; i++) {
+        if (boxes[i].type == "checkbox") {
+          boxes[i].checked = false;
+        } else {
+          boxes[i].value = "";
+        }
+      }
+      calcAll();
+      document.getElementById("saveNote").textContent = "Started a new form.";
+    }
+
+    // Save as PDF: name the file from the site and date, then open the print dialog
+    function savePdf() {
+      var site = document.getElementById("hdrSite").value || "Site";
+      var date = document.getElementById("hdrDate").value.slice(0, 10) || "date";
+      var oldTitle = document.title;
+      document.title = "BAM Monthly Check - " + site + " - " + date;
+      window.print();
+      document.title = oldTitle;
+    }
     // Set up the page
     buildStatus("asFound", "af", "Data Stop");
     buildStatus("asLeft", "al", "Data Start");
     buildMaint();
+    loadForm();
     calcAll();
-    document.getElementById("bamForm").addEventListener("input", calcAll);
+    document.getElementById("bamForm").addEventListener("input", function () {
+      calcAll();
+      saveForm();
+    });
+    document.getElementById("bamForm").addEventListener("change", function () {
+      calcAll();
+      saveForm();
+    });
    </script>
  </body>
 </html>
