@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title> Field Check Forms</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="stylee.css">
+    <link rel="icon href="favicon.svg">
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="icon-180.png">
+    <meta name="theme-color" content="#1b1b1b">
+  <script>
+    if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
+  </script>
+    <style>
+      body {
+      font-family: "Barlow", Arial, sans-serif;
+      background: #000000;
+      color: #e6e6e6;
+      color-scheme: dark;
+      max-width: 800px;
+      margin: 30px auto;
+      padding: 0 16px;
+      }
+    h1 {
+        color: #6cb4ee;
+      }
+      .card {
+        background: #1a1a1a;
+        border-radius: 10px;
+        padding: 16px 20px;
+        margin-bottom: 16px;
+        box-shadow: 0 1px 4px rgba(255, 255, 255, 0.08);
+      }
+      .card h2 {
+        margin-top: 0;
+        font-size: 20px;
+        color: #6cb4ee;
+      }
+      .note {
+        font-size: 14px;
+        color: #9aa4b2;
+      }
+      input, select, textarea {
+        font-size: 16px;
+        padding: 6px;
+        background: #262626;
+        color: #ffffff;
+        border: 1px solid #444444;
+        border-radius: 6px;
+        box-sizing: border-box;
+        font-family: inherit;
+      }
+      input[type="checkbox"] {
+        width: 20px;
+        height: 20px;
+      }
+      textarea {
+        width: 100%;
+        min-height: 60px;
+      }
+      button {
+        font-size: 16px;
+        padding: 8px 14px;
+        margin: 4px 8px 4px 0;
+        background: #262626;
+        color: #6cb4ee;
+        border: 1px solid #6cb4ee;
+        border-radius: 6px;
+        cursor: pointer;
+      }
+      /* A grid of labeled boxes that wraps on small screens */
+      .fields {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        gap: 10px 16px;
+      }
+      .fields label {
+        display: block;
+        font-size: 14px;
+        color: #9aa4b2;
+        margin-bottom: 2px;
+      }
+      .fields input, .fields textarea {
+        width: 100%;
+      }
+      .wide {
+        grid-column: 1 / -1;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        table-layout: fixed;
+      }
+      th {
+        font-size: 14px;
+        font-weight: normal;
+        color: #9aa4b2;
+        text-align: left;
+        padding: 4px;
+      }
+      td {
+        padding: 4px;
+      }
+      td input {
+        width: 100%;
+      }
+      .out {
+        font-weight: bold;
+        color: #6cb4ee;
+      }
+      .bad {
+        color: #ff4d4d;
+      }
+      .check {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin: 6px 0;
+      }
+      /* Printing / Save as PDF: white paper, no menu or buttons */
+      @media print {
+        body {
+          background: #ffffff;
+          color: #000000;
+          color-scheme: light;
+          max-width: none;
+          margin: 0;
+          font-size: 12px;
+        }
+        .topnav, .no-print {
+          display: none;
+        }
+        .card {
+          background: #ffffff;
+          box-shadow: none;
+          border: 1px solid #999999;
+          break-inside: avoid;
+          padding: 8px 12px;
+          margin-bottom: 8px;
+        }
+        .card h2, h1 {
+          color: #000000;
+        }
+        input, select, textarea {
+          background: #ffffff;
+          color: #000000;
+          border: 1px solid #999999;
+        }
+        .fields label, th, .note {
+          color: #333333;
+        }
+        .out {
+          color: #000000;
+        }
+        .bad {
+          color: #cc0000;
+        }
+      }  
+    </style>
+  </head>
+  <body>
+  <nav class="topnav">
+      <a href="index.html">Home</a>
+      <a href="nowcast.html">NowCast</a>
+      <a href="aqi.html">AQI</a>
+      <a href="units.html">Units</a>
+      <a href="map.html">Map</a>
+      <a href="reverse.html">AQI to Concentration</a>
+      <a href="gpt.html">GPT</a>
+      <a href="forms.html" aria-current="page">Forms</a>
+    </nav>
+    <h1>Field Check Forms</h1>
+    <p class="lede no-pring">Fill in a check offline. Everything is save on this device as you type, so nothing is lost if you lose signal or close the app. When you're done, save a PDF to enter later.</p>
+
+    <div class="card no-print">
+      <p><select id="formType">
+      <option value="bam">BAM-1020 Monthly Check</option>
+        <option disabled> Teledyne T100 (coming later)</option>
+        <option disabled> Teledyne T400 (coming later)</option>
+        <option disabled> Met Tower (coming later)</option>
+      </select></p>
+      <button onclick="savePdf()">Save as PDF</button>
+      <button onclick="newForm()">Start a new form</button>
+      <p class="note" id="saveNote"></p>
+    </div>
+    <div id="bamForm">
+    </div>
+    <div class="card no-pring">
+      <h2>Notes</h2>
+      <ul> 
+       <li>The form saves on this device as you type. It is only on this device until you save the PDF.</li>
+       <li>Temperature and pressure Diff is the size of the difference, with no sign, to 2 decimals.</li>
+       <li>Flow % Diff = (Ref − BAM) ÷ Ref × 100, and Design Value % Diff = (Ref − 16.7) ÷ 16.7 × 100, cut off at 2 decimals. A minus means the BAM reads high. These match the eSIMS form.</li>
+       <li>Values outside the tolerance in each heading show in red.</li>
+       <li>Full details and test results: <a href="user-guide.txt">user guide</a>.</li>
+      </ul>
+     </div>
+    <script>
+    </script>
+    </body>
+</html>
