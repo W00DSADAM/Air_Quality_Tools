@@ -597,6 +597,13 @@ J. Set up and check a gas phase titration
    4. After each ozone step, use NO2 Made and Converter Efficiency with the
       analyzer's NO and NOx readings.
 
+K. Do a BAM-1020 monthly check without a signal
+   1. Before leaving, open the app online once so it has the newest version.
+   2. At the site, open Forms and fill in the BAM-1020 Monthly Check. It
+      saves as you type, even with no signal.
+   3. Tap Save as PDF, then enter the PDF into eSIMS back at the office.
+   4. Tap Start a new form before the next site.
+   
 ==============================================================================
 6. HOW THE TOOLS WERE TESTED
 ==============================================================================
@@ -620,6 +627,11 @@ EPA rules and the unit definitions, not taken from the tools themselves.
   - GPT: each calculator with worked values checked by hand against the
     Appendix F equations, pass and fail cases for both chamber limits, and
     impossible inputs.
+   - Field Check Forms: the eSIMS examples (temperature, pressure and three
+    flow verifications typed into eSIMS), every tolerance at and past its
+    limit, the clock check across midnight, autosave, restore after a
+    reload, Start a new form (Cancel and OK), filling in the form with the
+    connection off, and the print layout.  
   - AQI to Concentration: the bottom and top of each table, where tables
     start and stop being used, gray (skipped AQI) badges, the cases where
     AirNow's number would give the wrong AQI, the category display, and bad
@@ -639,12 +651,13 @@ NowCast                13        13
 Units                  92        92
 AQI to Concentration   42        42
 GPT                    15        15
-Total                  272       272
+Field Check Forms      33        33
+Total                  305       305
 
 Test dates: November 25, 2026; AQI to Concentration December 8, 2026; CO
 and NO2 December 9, 2026; standard flow, difference / percent difference
-and GPT December 17, 2026. To re-test by hand, type any input below into
-the live page and compare.
+and GPT December 17, 2026; Field Check Forms December 21, 2026. To re-test
+by hand, type any input below into the live page and compare.
 
 Comparison with AirNow's AQI to Concentration calculator (December 8, 2026):
 22 AQI values (0, 1, 25, 50, 51, 75, 100, 101, 125, 150, 151, 175, 200, 201,
@@ -1291,6 +1304,64 @@ Chamber 50 ppm, 0 + 0 sccm, 200     The flows must add  The flows must add  PASS
 cm3 [No flow]                       up to more than 0   up to more than 0
 Chamber, volume box cleared         (blank)             (blank)             PASS
 [Results clear]
+ield Check Forms (BAM-1020)
+----------------------------
+
+Diff columns: % Diff | Design Value % Diff for flow.
+
+Input                               Expected            Actual              Result
+----------------------------------  ------------------  ------------------  ------
+Temperature 16.3 vs 16.5 [eSIMS     0.20                0.20                PASS
+test]
+Temperature 16.3 vs 16.1 [eSIMS     0.20                0.20                PASS
+test, Ref lower]
+Temperature -7.8 vs -7.35 [BAM      0.45                0.45                PASS
+form]
+Pressure 647 vs 649.3 [BAM form]    2.30                2.30                PASS
+Temperature 18.4 vs 16.3 [At the    2.10 (red)          2.10 (red)          PASS
+limit]
+Pressure 650 vs 660.1 [At the       10.10 (red)         10.10 (red)         PASS
+limit]
+Initial flow 16.7 vs 16.88 [eSIMS   1.06 | 1.07         1.06 | 1.07         PASS
+test]
+Initial flow 16.7 vs 16.36 [eSIMS   -2.07 | -2.03       -2.07 | -2.03       PASS
+test]
+Initial flow 16.9 vs 16.77 [eSIMS   -0.77 | 0.41        -0.77 | 0.41        PASS
+test]
+Initial flow 16.7 vs 17.5 [Over     4.57 (red) | 4.79   4.57 (red) | 4.79   PASS
+4.1%]
+Initial flow 16.7 vs 15.8 [Both     -5.69 (red) |       -5.69 (red) |       PASS
+over]                               -5.38 (red)         -5.38 (red)
+Final flow 16.9 vs 16.77            -0.77 | 0.41        -0.77 | 0.41        PASS
+Leak as found 0.4                   Pass                Pass                PASS
+Leak as found 1.0                   Fail (red)          Fail (red)          PASS
+Leak as found 1.3                   Fail (red)          Fail (red)          PASS
+Leak as left 0.2                    Pass                Pass                PASS
+Enclosure 25 C                      Pass                Pass                PASS
+Enclosure 50 C                      Pass                Pass                PASS
+Enclosure -2 C                      Fail (red)          Fail (red)          PASS
+Enclosure 51 C                      Fail (red)          Fail (red)          PASS
+Clock 10:02:30 vs 10:00:00          +2.5 min            +2.5 min            PASS
+Clock 09:54:00 vs 10:00:00          -6 min (red)        -6 min (red)        PASS
+Clock 00:02:00 vs 23:59:00 [Across  +3 min              +3 min              PASS
+midnight]
+Datalogger 8.4 vs 7.4               1.00                1.00                PASS
+Datalogger 8.4 vs 7.2               1.20 (red)          1.20 (red)          PASS
+Temperature BAM box cleared         (blank)             (blank)             PASS
+As Found, As Left, Maintenance      15 | 15 | 17        15 | 15 | 17        PASS
+boxes                               checks + 4 text     checks + 4 text
+Type in a box [Autosave]            Saved on this       Saved on this       PASS
+                                    device at (time)    device at (time)
+Reload the page [Restore]           Boxes and checks    Boxes and checks    PASS
+                                    back; Your saved    back; Your saved
+                                    form was restored.  form was restored.
+Start a new form, Cancel            Nothing cleared     Nothing cleared     PASS
+Start a new form, OK                All boxes and       All boxes and       PASS
+                                    saved copy cleared  saved copy cleared
+Open and fill offline, reload [No   Page opens; box     Page opens; box     PASS
+connection]                         restored            restored
+Save as PDF layout [Print]          Menu, buttons and   Menu, buttons and   PASS
+                                    Notes hidden        Notes hidden
 
 ==============================================================================
 8. LIMITS
@@ -1314,6 +1385,10 @@ Chamber, volume box cleared         (blank)             (blank)             PASS
     points together and are not calculated here.
   - Offline, the app shows the last copy it saved. The live map and camera
     need internet.
+  - Field Check Forms keeps one BAM form at a time, saved only on the device
+    and browser where it was typed. Save the PDF before starting a new form.
+  - The forms are an offline worksheet. The record is still entered into
+    eSIMS.
 
 ==============================================================================
 9. SOURCES
@@ -1371,4 +1446,8 @@ Dec 2026    Version 1.4. Added CO (8-hour) and NO2 (1-hour) to the AQI and
             Version 1.6. The site can now be installed as an app on phones
             and computers, and the calculators work offline. The menu wraps
             on narrow screens. No calculator math changed (272 tests).
+            Version 1.7. Added Field Check Forms: an offline BAM-1020
+            monthly check that saves on the device as you type and saves
+            a PDF. Calculations matched to the eSIMS form. 33 tests added
+            (305 total).
 
