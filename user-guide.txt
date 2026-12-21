@@ -1,5 +1,5 @@
 AIR QUALITY TOOLS - USER GUIDE
-Version 1.6 - December 17, 2026
+Version 1.7 - December 21, 2026
 Site: https://w00dsadam.github.io/Air_Quality_Tools/
 Maintained by: Adam Woods
 
@@ -20,6 +20,7 @@ CONTENTS
   4a. Air Quality Map
   4b. Gas Phase Titration Calculator
   4c. Installing as an app and offline use
+  4d. Field Check Forms
   5. Use cases
   6. How the tools were tested
   7. Test cases and results
@@ -60,6 +61,9 @@ actual flow
 
 Work out NO, NO2, converter efficiency or the reaction    GPT
 chamber check for a gas phase titration
+
+Fill in a BAM-1020 monthly check offline and save it      Forms
+as a PDF
 
 See live monitor readings across Idaho                    Map (Idaho DEQ)
 
@@ -459,6 +463,73 @@ For each new release (site maintainer)
      exactly; one wrong name stops offline use from installing.
   3. Add the manifest and service worker lines to the head of any new page.
 
+==============================================================================
+4d. FIELD CHECK FORMS (FORMS.HTML)
+==============================================================================
+
+An offline copy of the BAM-1020 monthly check, laid out like the eSIMS form.
+Fill it in at the site, save a PDF, and enter it into eSIMS later. Using it
+is optional. The Teledyne T100, T400 and met tower forms are planned.
+
+How to use it
+-------------
+
+  1. Open Forms. Fill in the header: date and time, site, inventory (serial
+     number), technician, and reference standard device and S/N.
+  2. Work down the form. Calculated boxes fill in as you type, and values
+     outside the tolerance in each heading turn red.
+  3. Save as PDF opens the print dialog. Choose Save as PDF as the printer.
+     The PDF is named from the site and date, and leaves out the menu,
+     buttons and notes.
+  4. Start a new form clears the form after asking. Save the PDF first.
+
+Saving
+------
+
+The form saves on the device as you type ("Saved on this device at ...").
+Closing the app, losing signal or restarting the phone does not lose it;
+reopening the page restores it. The saved copy is only on that device, in
+that browser, until the PDF is saved. One BAM form is kept at a time.
+
+Calculations (matched to the eSIMS form)
+----------------------------------------
+
+  - Temperature and pressure Diff = size of (BAM - Ref), no sign, 2 decimals.
+  - Flow % Diff = (Ref - BAM) / Ref x 100. A minus means the BAM reads high.
+    This is the opposite sign to the Units page's percent difference card.
+  - Design Value % Diff = (Ref - 16.7) / 16.7 x 100.
+  - Both flow results are cut off (not rounded) at 2 decimals, like eSIMS:
+    16.7 vs 16.88 gives 1.06, not 1.07.
+  - Clock difference = sampler - reference, in minutes, and handles
+    midnight (23:59 vs 00:02 is +3 min).
+  - Datalogger Diff = size of (BAM - datalogger), 2 decimals.
+
+These were checked against values typed into eSIMS (December 21, 2026).
+
+Tolerances (shown red when not met)
+-----------------------------------
+
+  Temperature Diff          under 2.1 C
+  Pressure Diff             under 10.1 mmHg
+  Flow % Diff               within 4.1%
+  Design Value % Diff       within 5.1%
+  Leak check                under 1.0 LPM (Pass / Fail)
+  Enclosure temperature     0 to 50 C (Pass / Fail)
+  Clock difference          within 5 minutes
+  Datalogger Diff           within 1 ug/m3
+
+Messages
+--------
+
+Message                                      Meaning
+-------------------------------------------  ---------------------------------
+Saved on this device at (time)               The form was saved as you typed
+Your saved form was restored.                A saved form was put back
+Couldn't save on this device. Save a PDF     The browser blocks saving (for
+before closing.                              example, private browsing)
+Started a new form.                          The form and saved copy were
+                                             cleared.
+                                             
 ==============================================================================
 5. USE CASES
 ==============================================================================
