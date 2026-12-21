@@ -13,6 +13,7 @@ Web calculators that apply EPA's Air Quality Index (AQI) rules the same way ever
 | [AQI to Concentration](https://w00dsadam.github.io/Air_Quality_Tools/reverse.html) | One AQI value to the concentration of each pollutant that produces it, with the full range of readings that round to that AQI |
 | [Unit Conversion](https://w00dsadam.github.io/Air_Quality_Tools/units.html) | Solar radiation, flow, standard flow (sccm/SLPM), pressure, wind speed and direction, temperature, actual-to-standard flow, and difference / percent difference checks (gas, sensors, BAM flow, temperature, pressure, solar, MFCs) |
 | [Gas Phase Titration](https://w00dsadam.github.io/Air_Quality_Tools/gpt.html) | Starting NO, NO2 made, converter efficiency, and the reaction chamber check for an NO2 calibration (40 CFR Part 50, Appendix F) |
+| [Field Check Forms](https://w00dsadam.github.io/Air_Quality_Tools/forms.html) | An offline BAM-1020 monthly check that saves as you type and saves a PDF to enter into eSIMS later |
 | [Air Quality Map](https://w00dsadam.github.io/Air_Quality_Tools/map.html) | Idaho DEQ's live air monitoring map and ALERTWest cameras, shown inside the site |
 
 ## Install as an app (optional)
@@ -32,21 +33,23 @@ Leave it open online for about 10 seconds the first time. After that, the calcul
 
 ## How the tools were checked
 
-- **272 of 272 test cases pass.** Each one was run on the live pages and compared with an answer worked out separately from the EPA rules or exact unit definitions.
+- **305 of 305 test cases pass.** Each one was run on the live pages and compared with an answer worked out separately from the EPA rules or exact unit definitions.
 - **NowCast** matched AirNow on about 15,000 hours of PM2.5 data.
 - **AQI to Concentration:** every value it shows converts back to exactly the AQI entered, which was checked for all 2,958 AQI and pollutant combinations. It matches AirNow's AQI to Concentration calculator, except where AirNow's own number would give a lower AQI (see section 3a of the user guide).
+- **Field Check Forms:** the Diff and % Diff boxes were matched against values typed into eSIMS, including its cut-off decimals, and the form was tested with no connection.
 - **Difference / Percent Difference:** the MFC options match the MFC verification spreadsheet on every row checked, and the temperature and pressure options match the BAM calibration form.
 
 ## Limits
 - The AQI calculator converts averages you enter; it does not average 24 hours of PM or SO2.
 - These tools support analysis and checking. Official values come from AQS and AirNow.
+- Field check forms keep one form at a time, saved only on the device where it was typed, until the PDF is saved.
 
 ## Files
 
 | File | Purpose |
 |---|---|
 | `index.html` | Home page with links to every tool |
-| `nowcast.html`, `aqi.html`, `reverse.html`, `units.html`, `gpt.html`, `map.html` | The tools |
+| `nowcast.html`, `aqi.html`, `reverse.html`, `units.html`, `gpt.html`, `forms.html`, `map.html` | The tools |
 | `overview.html` | One-page summary for sharing |
 | `user-guide.txt` | Full instructions and test results |
 | `style.css`, `favicon.svg` | Shared styles and site icon |
