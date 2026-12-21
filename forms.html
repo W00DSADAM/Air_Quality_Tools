@@ -317,7 +317,7 @@
       ["FiltDesc", "Filter Sample Description"]
     ];
       // The maintenance checklist: [id, label, "check" or "text"]
-      var mainItems = [
+      var maintItems = [
       ["mNozzle", "Nozzle and Vane Cleaning", "check"],
       ["mCapstan", "Clean Capstan Shaft and Pinch Roller Tires", "check"],
       ["mPm10", "Clean PM10 Inlet", "check"],
@@ -346,7 +346,7 @@
         var html = "";
         for (var i = 0; i < statusFields.length; i++) {
           var id = prefix + statusFields[i][0];
-          html += '<div><label for="' + id + '">' + statusFiedls[i][1] + '</label><input id="' + id + '" type="text"></div>';
+          html += '<div><label for="' + id + '">' + statusFields[i][1] + '</label><input id="' + id + '" type="text"></div>';
         }
         html += '<div><label for="' + prefix + 'Data">' + lastLabel + '</label><input id="' + prefix + 'Data" type="text"></div>';
         html += '<div class="wide"><label for="' + prefix + 'Comments">Comments</label><textarea id="' + prefix + 'Comments"></textarea></div>';
@@ -367,11 +367,117 @@
       document.getElementById("maint").innerHTML = html;
     }
 
+      // Read a box: its number, or null if it's blank
+    function num(id) {
+      var text = document.getElementById(id).value;
+      return (text == "") ? null : parseFloat(text);
+    }
+    // Cut off (don't round) to 2 decimals, the way eSIMS does
+    function cut2(n) {
+      return Math.trunc(parseFloat((n * 100).toFixed(6))) / 100;
+    }
+    // Show a result, red if it's out of tolerance
+    function show(id, text, bad) {
+      var out = document.getElementById(id);
+      out.textContent = text;
+      out.className = bad ? "out bad" : "out";
+    }
+
+    // Temperature or pressure: Diff = size of (BAM - Ref), no sign
+    function sensorDiff(bamId, refId, outId, limit) {
+      var bam = num(bamId);
+      var ref = num(refId);
+      if (bam == null || ref == null) {
+        show(outId, "", false);
+        return;
+      }
+      var diff = parseFloat(Math.abs(bam - ref).toFixed(2));
+      show(outId, diff.toFixed(2), diff >= limit);
+    }
+
+    // Flow verification: % Diff = (Ref - BAM) / Ref x 100; design = (Ref - 16.7) / 16.7 x 100
+    function flowCheck(bamId, refId, pdId, dvId) {
+      var bam = num(bamId);
+      var ref = num(refId);
+      show(pdId, "", false);
+      show(dvId, "", false);
+      if (ref != null && ref > 0) {
+        var dv = cut2((ref - 16.7) / 16.7 * 100);
+        show(dvId, dv.toFixed(2), Math.abs(dv) >= 5.1);
+        if (bam != null) {
+          var pd = cut2((ref - bam) / ref * 100);
+          show(pdId, pd.toFixed(2), Math.abs(pd) >= 4.1);
+        }
+      }
+    }
+
+    // A single value with a limit, e.g. leak check under 1.0
+    function underLimit(inId, outId, limit) {
+      var v = num(inId);
+      if (v == null) {
+        show(outId, "", false);
+      } else {
+        show(outId, (v < limit) ? "Pass" : "Fail", v >= limit);
+      }
+    }
+
+    // Time box (hh:mm or hh:mm:ss) to minutes after midnight
+    function minutes(id) {
+      var text = document.getElementById(id).value;
+      if (text == "") {
+        return null;
+      }
+      var p = text.split(":");
+      return parseInt(p[0]) * 60 + parseInt(p[1]) + (p.length > 2 ? parseInt(p[2]) / 60 : 0);
+    }
+    // Clock difference = sampler - reference, in minutes
+    function clockDiff(sampId, refId, outId) {
+      var s = minutes(sampId);
+      var r = minutes(refId);
+      if (s == null || r == null) {
+        show(outId, "", false);
+        return;
+      }
+      var d = s - r;
+      if (d > 720) { d = d - 1440; }    // across midnight
+      if (d < -720) { d = d + 1440; }
+      d = Math.round(d * 10) / 10;
+      show(outId, ((d > 0) ? "+" : "") + d + " min", Math.abs(d) > 5);
+    }
+
+    // Work out every calculated box
+    function calcAll() {
+      sensorDiff("tempFoundBam", "tempFoundRef", "tempFoundDiff", 2.1);
+      sensorDiff("tempLeftBam", "tempLeftRef", "tempLeftDiff", 2.1);
+      sensorDiff("presFoundBam", "presFoundRef", "presFoundDiff", 10.1);
+      sensorDiff("presLeftBam", "presLeftRef", "presLeftDiff", 10.1);
+      flowCheck("flowInitBam", "flowInitRef", "flowInitPd", "flowInitDv");
+      flowCheck("flowFinalBam", "flowFinalRef", "flowFinalPd", "flowFinalDv");
+      underLimit("leakFound", "leakFoundOut", 1.0);
+      underLimit("leakLeft", "leakLeftOut", 1.0);
+      var t = num("enclTemp");
+      if (t == null) {
+        show("enclOut", "", false);
+      } else {
+        show("enclOut", (t >= 0 && t <= 50) ? "Pass" : "Fail", t < 0 || t > 50);
+      }
+      clockDiff("clkSampMon", "clkRefMon", "clkDiffMon");
+      clockDiff("clkSampLog", "clkRefLog", "clkDiffLog");
+      var b = num("cmpBam");
+      var l = num("cmpLog");
+      if (b == null || l == null) {
+        show("cmpDiff", "", false);
+      } else {
+        var d = parseFloat(Math.abs(b - l).toFixed(2));
+        show("cmpDiff", d.toFixed(2), d > 1);
+      }
+    }
     // Set up the page
     buildStatus("asFound", "af", "Data Stop");
     buildStatus("asLeft", "al", "Data Start");
     buildMaint();
+    calcAll();
+    document.getElementById("bamForm").addEventListener("input", calcAll);
    </script>
-  </script>
  </body>
 </html>
