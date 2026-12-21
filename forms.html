@@ -244,7 +244,49 @@
           <tr><td><input id="flowFinalBam" type="number"></td><td><input id="flowFinalRef" type="number"></td><td><span class="out" id="flowFinalPd"></span></td><td><span class="out" id="flowFinalDv"></span></td></tr>
         </table>
       </div>
+      <div class="card">
+        <h2>Leak Check (&lt; 1.0LPM) and Enclosure</h2>
+        <table>
+          <tr><th>Leak As Found (LPM)</th><th>Leak As Left (LPM)</th><th>Enclosure Temp (0 to 50 °C)</th></tr>
+          <tr><td><input id="leakFound" type="number"></td><td><input id="leakLeft" type="number"></td><td><input id="enclTemp" type="number"></td></tr>
+          <tr><td><span class="out" id="leakFoundOut"></span></td><td><span class="out" id="leakLeftOut"></span></td><td><span class="out" id="enclOut"></span></td></tr>
+        </table>
+      </div>
+      <div class="card">
+        <h2>Clock Check (±5 min)</h2>
+        <table>
+          <tr><th></th><th>Monitor Time</th><th>Data Logger Time</th></tr>
+          <tr><th>Sampler</th><td><input id="clkSampMon" type="time" step="1"></td><td><input id="clkSampLog" type="time" step="1"></td></tr>
+          <tr><th>Reference</th><td><input id="clkRefMon" type="time" step="1"></td><td><input id="clkRefLog" type="time" step="1"></td></tr>
+          <tr><th>Difference</th><td><span class="out" id="clkDiffMon"></span></td><td><span class="out" id="clkDiffLog"></span></td></tr>
+        </table>
+      </div>
+
+      <div class="card">
+        <h2>Compare BAM Data to External Datalogger (±1 µg/m³)</h2>
+        <table>
+          <tr><th>BAM (µg/m³)</th><th>Datalogger (µg/m³)</th><th>Diff</th></tr>
+          <tr><td><input id="cmpBam" type="number"></td><td><input id="cmpLog" type="number"></td><td><span class="out" id="cmpDiff"></span></td></tr>
+        </table>
+        <p><label class="note" for="midComments">Comments</label></p>
+        <textarea id="midComments"></textarea>
+      </div>
+
+      <div class="card">
+        <h2>Maintenance</h2>
+        <div id="maint"></div>
+        <table>
+          <tr><th>Pump Vacuum As Found</th><th>Pump Vacuum As Left</th></tr>
+          <tr><td><input id="pumpFound" type="text"></td><td><input id="pumpLeft" type="text"></td></tr>
+        </table>
+      </div>
+
+      <div class="card">
+        <h2>As Left</h2>
+        <div class="fields" id="asLeft"></div>
+      </div>
     </div>
+  </div>
     <div class="card no-print">
       <h2>Notes</h2>
       <ul> 
