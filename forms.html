@@ -297,6 +297,81 @@
       </ul>
      </div>
     <script>
-    </script>
-    </body>
+      // Where the form is saved on this device
+      var SAVE_KEY = "aqForm-bam";
+
+      // The boxes in the As Found and As Left sections: [id, label]
+      var statusFields = [
+      ["Conc", "Last Concentration"],
+      ["Status", "Status"],
+      ["Alarm", "Alarm"],
+      ["Flow", "Flow"],
+      ["Span", "Last Span (Last M)"],
+      ["AmbT", "Ambient Temperature"],
+      ["AmbP", "Ambient Pressure"],
+      ["TapeP", "Tape Pressure"],
+      ["FiltRh", "Filter RH"],
+      ["FiltT", "Filter Temperature"],
+      ["Heater", "Heater (on/off)"],
+      ["Tape", "Remaining Tape %"],
+      ["FiltDesc", "Filter Sample Description"]
+    ];
+      // The maintenance checklist: [id, label, "check" or "text"]
+      var mainItems = [
+      ["mNozzle", "Nozzle and Vane Cleaning", "check"],
+      ["mCapstan", "Clean Capstan Shaft and Pinch Roller Tires", "check"],
+      ["mPm10", "Clean PM10 Inlet", "check"],
+      ["mCyclone", "Clean PM2.5 Cyclone", "check"],
+      ["mErrLog", "Check Error Log", "check"],
+      ["mDownload", "Download Digital Data Log", "check"],
+      ["mCompare", "Compare BAM-1020 Data to External Datalogger Data (if used)", "check"],
+      ["mMuffler", "Pump Muffler Unclogged", "check"],
+      ["mShelterT", "Shelter Temperature (as per manufacturer)", "text"],
+      ["mHeater", "Heater (On/Off)", "text"],
+      ["mTapeP", "Check Tape Pressure", "text"],
+      ["mTrap", "Particle Trap Clean", "check"],
+      ["mDrip", "Drip Jar Empty", "check"],
+      ["mBug", "Bug Screen Clear", "check"],
+      ["mReel", "Inspect Tape Reel Tension", "check"],
+      ["mSpots", "Inspect Integrity and Crispness of Particulate Spots", "check"],
+      ["mFoil", "Reference Membrane and Span Foil Check", "check"],
+      ["mTapeLeft", "Filter Tape Remaining", "text"],
+      ["mNozzle2", "Clean Nozzle and Vane", "check"],
+      ["mReplace", "Replace Tape", "check"],
+      ["mSelfTest", "Run Self Test", "check"]
+    ];
+      //Build one As Found or As Left section, prefix is "af" or "al".
+      function buildStatus (boxId, prefix, lastLabel) {
+        var box = document.getElementById(boxId);
+        var html = "";
+        for (var i = 0; i < statusFields.length; i++) {
+          var id = prefix + statusFields[i][0];
+          html += '<div><label for="' + id + '">' + statusFiedls[i][1] + '</label><input id="' + id + '" type="text"></div>';
+        }
+        html += '<div><label for="' + prefix + 'Data">' + lastLabel + '</label><input id="' + prefix + 'Data" type="text"></div>';
+        html += '<div class="wide"><label for="' + prefix + 'Comments">Comments</label><textarea id="' + prefix + 'Comments"></textarea></div>';
+      box.innerHTML = html;
+    }
+
+     // Build the maintenance checklist
+    function buildMaint() {
+      var html = "";
+      for (var i = 0; i < maintItems.length; i++) {
+        var item = maintItems[i];
+        if (item[2] == "check") {
+          html += '<label class="check"><input id="' + item[0] + '" type="checkbox"> ' + item[1] + '</label>';
+        } else {
+          html += '<div class="fields"><div><label for="' + item[0] + '">' + item[1] + '</label><input id="' + item[0] + '" type="text"></div></div>';
+        }
+      }
+      document.getElementById("maint").innerHTML = html;
+    }
+
+    // Set up the page
+    buildStatus("asFound", "af", "Data Stop");
+    buildStatus("asLeft", "al", "Data Start");
+    buildMaint();
+   </script>
+  </script>
+ </body>
 </html>
