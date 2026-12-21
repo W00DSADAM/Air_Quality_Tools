@@ -110,11 +110,11 @@
   </nav>
 
   <h1>Air Quality Tools</h1>
-  <p class="sub">Overview · Version 1.6 · December 2026</p>
+  <p class="sub">Overview · Version 1.7 · December 2026</p>
 
   <div class="card">
     <h2>What it is</h2>
-    <p>Five web calculators that apply EPA's air quality rules the same way every time and show their work: a NowCast calculator, an AQI calculator, an AQI to Concentration calculator, a unit converter with QC difference checks, and a gas phase titration calculator for monitoring work. <a href="index.html">w00dsadam.github.io/Air_Quality_Tools</a>. Use it in a browser, or install it as an app on a phone or computer; the calculators work offline.</p>
+    <p>Five web calculators that apply EPA's air quality rules the same way every time and show their work: a NowCast calculator, an AQI calculator, an AQI to Concentration calculator, a unit converter with QC difference checks, and a gas phase titration calculator for monitoring work, plus offline field check forms for monthly instrument checks. <a href="index.html">w00dsadam.github.io/Air_Quality_Tools</a>. Use it in a browser, or install it as an app on a phone or computer; the calculators work offline.</p>
   </div>
 
   <div class="card">
@@ -123,6 +123,7 @@
       <li><strong>Faster checks.</strong> Staff get an AQI, NowCast, unit conversion, QC percent difference or GPT result in seconds instead of working through spreadsheets.</li>
       <li><strong>Consistent results.</strong> Every user gets the same answer from the same EPA breakpoints and rounding rules.</li>
       <li><strong>Transparent.</strong> The NowCast shows each step of the math, so results can be checked and explained.</li>
+      <li><strong>No lost checks.</strong> The field check forms save on the device as you type, so a dropped connection no longer wipes a monthly check.</li>
     </ul>
   </div>
 
@@ -135,6 +136,7 @@
       <tr><td>Units</td><td>Solar radiation, flow, standard flow (sccm/SLPM), pressure, wind speed and direction, temperature, actual-to-standard flow (EPA standard conditions), and difference / percent difference checks for gas, sensors, BAM flow, temperature, pressure, solar and MFCs</td></tr>
       <tr><td>Map</td><td>Idaho DEQ's live air monitoring map, shown inside the site (on phones, opens in its own tab). The map also shows an ALERTWest Camera system so you can view local air quality conditions.</td></tr>
       <tr><td>AQI to Concentration</td><td>One AQI value to the concentration of each pollutant that produces it, with the full range of readings that round to that AQI</td></tr>
+      <tr><td>Forms</td><td>An offline BAM-1020 monthly check laid out like the eSIMS form: saves as you type, calculates the Diff and % Diff boxes the same way eSIMS does, flags values outside tolerance, and saves a PDF</td></tr>
       <tr><td>GPT</td><td>Starting NO, NO2 made, converter efficiency, and the reaction chamber check (residence time and dynamic parameter) for an NO2 calibration by gas phase titration</td></tr>
     </table>
   </div>
@@ -142,7 +144,7 @@
   <div class="card">
     <h2>How it was verified</h2>
     <div class="stats">
-      <div class="stat"><div class="num">272 / 272</div><div class="lbl">test cases passed</div></div>
+      <div class="stat"><div class="num">305 / 305</div><div class="lbl">test cases passed</div></div>
       <div class="stat"><div class="num">~15,000</div><div class="lbl">hours of NowCast matched to AirNow</div></div>
       <div class="stat"><div class="num">0</div><div class="lbl">errors on any page during testing</div></div>
     </div>
@@ -154,6 +156,7 @@
       <tr><td>Units</td><td>Every conversion in both directions, reference values, compass boundaries, actual/standard flow at several conditions, standard flow, and every difference / percent difference type, including MFC spreadsheet rows and BAM form values</td><td class="num">92 / 92</td></tr>
       <tr><td>AQI to Concentration</td><td>Top and bottom of each table, where tables start and stop, skipped AQIs, cases where AirNow's number gives the wrong AQI, bad input; all 2,958 AQI and table combinations convert back to the AQI entered</td><td class="num">42 / 42</td></tr>
       <tr><td>GPT</td><td>Each calculator with worked values, pass and fail cases for both chamber limits, and impossible inputs</td><td class="num">15 / 15</td></tr>
+      <tr><td>Forms</td><td>Values typed into eSIMS, every tolerance at and past its limit, the clock check across midnight, autosave and restore, Start a new form, use with no connection, and the PDF layout</td><td class="num">33 / 33</td></tr>
     </table>
     <p>Earlier comparisons with EPA's AirNow: the NowCast averaging matched AirNow on about 15,000 hours of PM2.5 data, and the PM10 conversion matched AirNow's AQI calculator. The CO and NO2 conversions matched AirNow's AQI calculator at every breakpoint edge. The AQI to Concentration calculator gave the same number as AirNow's on 132 of 145 values checked; in 12 of the other 13, AirNow's number converts back to a lower AQI on AirNow's own Concentration to AQI calculator, and in the last both numbers give the AQI entered. Full inputs and results are in the <a href="user-guide.txt">user guide</a>, section 7.</p>
   </div>
@@ -168,6 +171,7 @@
       <li>AQI to Concentration can differ from AirNow's AQI to Concentration calculator by one step (1 µg/m³, 1 ppb or 0.1 ppm) for PM10, ozone, 1-hour SO2, CO and NO2, where AirNow's number would give a lower AQI. See the user guide, section 3a.</li>
       <li>GPT converter efficiency is for one titration point. Appendix F's efficiency is the slope over several points.</li>
       <li>Offline, the app shows the last copy it saved. The live map and camera need internet.</li>
+      <li>Field check forms keep one form at a time, saved only on the device where it was typed. Save the PDF before starting a new one; the record is still entered into eSIMS.</li>
     </ul>
   </div>
 
