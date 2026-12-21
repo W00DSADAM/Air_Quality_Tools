@@ -5,8 +5,8 @@
     <title> Field Check Forms</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="stylee.css">
-    <link rel="icon href="favicon.svg">
+    <link rel="stylesheet" href="style.css">
+    <link rel="icon" href="favicon.svg">
     <link rel="manifest" href="manifest.json">
     <link rel="apple-touch-icon" href="icon-180.png">
     <meta name="theme-color" content="#1b1b1b">
@@ -172,7 +172,7 @@
       <a href="forms.html" aria-current="page">Forms</a>
     </nav>
     <h1>Field Check Forms</h1>
-    <p class="lede no-pring">Fill in a check offline. Everything is save on this device as you type, so nothing is lost if you lose signal or close the app. When you're done, save a PDF to enter later.</p>
+    <p class="lede no-print">Fill in a check offline. Everything is saved on this device as you type, so nothing is lost if you lose signal or close the app. When you're done, save a PDF to enter later.</p>
 
     <div class="card no-print">
       <p><select id="formType">
@@ -186,8 +186,65 @@
       <p class="note" id="saveNote"></p>
     </div>
     <div id="bamForm">
+      <div class="card">
+        <h2> Monthly BAM check</h2>
+        <div class="fields">
+          <div><label for="hdrDate">Date &amp; Time</label><input id="hdrDate" type="datetime-local"></div>
+          <div><label for="hdrSite">Site</label><input id="hdrSite" type="text"></div>
+          <div><label for="hdrSite">Inventory(serial number)</label><input id="hdrInv" type="text"></div>
+          <div><label for="hdrTech">Technician</label><input id="hdrTech" type="text"></div>
+        </div>
     </div>
-    <div class="card no-pring">
+     <div class="card">
+        <h2>As Found</h2>
+        <div class="fields" id="asFound"></div>
+      </div>
+
+      <div class="card">
+        <h2>Temperature Sensor Calibration (&lt; ±2.1 °C)</h2>
+        <table>
+          <tr><th></th><th>BAM</th><th>Ref</th><th>Diff</th></tr>
+          <tr><th>As Found</th><td><input id="tempFoundBam" type="number"></td><td><input id="tempFoundRef" type="number"></td><td><span class="out" id="tempFoundDiff"></span></td></tr>
+          <tr><th>As Left</th><td><input id="tempLeftBam" type="number"></td><td><input id="tempLeftRef" type="number"></td><td><span class="out" id="tempLeftDiff"></span></td></tr>
+        </table>
+      </div>
+
+      <div class="card">
+        <h2>Pressure Sensor Calibration (&lt; ±10.1 mmHg)</h2>
+        <table>
+          <tr><th></th><th>BAM</th><th>Ref</th><th>Diff</th></tr>
+          <tr><th>As Found</th><td><input id="presFoundBam" type="number"></td><td><input id="presFoundRef" type="number"></td><td><span class="out" id="presFoundDiff"></span></td></tr>
+          <tr><th>As Left</th><td><input id="presLeftBam" type="number"></td><td><input id="presLeftRef" type="number"></td><td><span class="out" id="presLeftDiff"></span></td></tr>
+        </table>
+      </div>
+
+      <div class="card">
+        <h2>Initial Flow Verification (design value 16.7 LPM)</h2>
+        <table>
+          <tr><th>BAM (LPM)</th><th>Ref (LPM)</th><th>% Diff (&lt; ±4.1%)</th><th>Design Value % Diff (&lt; ±5.1%)</th></tr>
+          <tr><td><input id="flowInitBam" type="number"></td><td><input id="flowInitRef" type="number"></td><td><span class="out" id="flowInitPd"></span></td><td><span class="out" id="flowInitDv"></span></td></tr>
+        </table>
+      </div>
+
+      <div class="card">
+        <h2>Flow Calibration</h2>
+        <table>
+          <tr><th>Set Pt (LPM)</th><th>BAM (LPM)</th><th>Ref (LPM)</th><th>Adjusted</th><th>Calibrated Value</th></tr>
+          <tr><td><input id="cal1Set" type="number"></td><td><input id="cal1Bam" type="number"></td><td><input id="cal1Ref" type="number"></td><td><input id="cal1Adj" type="checkbox"></td><td><input id="cal1Val" type="number"></td></tr>
+          <tr><td><input id="cal2Set" type="number"></td><td><input id="cal2Bam" type="number"></td><td><input id="cal2Ref" type="number"></td><td><input id="cal2Adj" type="checkbox"></td><td><input id="cal2Val" type="number"></td></tr>
+          <tr><td><input id="cal3Set" type="number"></td><td><input id="cal3Bam" type="number"></td><td><input id="cal3Ref" type="number"></td><td><input id="cal3Adj" type="checkbox"></td><td><input id="cal3Val" type="number"></td></tr>
+        </table>
+      </div>
+
+      <div class="card">
+        <h2>Final Flow Verification (design value 16.7 LPM)</h2>
+        <table>
+          <tr><th>BAM (LPM)</th><th>Ref (LPM)</th><th>% Diff (&lt; ±4.1%)</th><th>Design Value % Diff (&lt; ±5.1%)</th></tr>
+          <tr><td><input id="flowFinalBam" type="number"></td><td><input id="flowFinalRef" type="number"></td><td><span class="out" id="flowFinalPd"></span></td><td><span class="out" id="flowFinalDv"></span></td></tr>
+        </table>
+      </div>
+    </div>
+    <div class="card no-print">
       <h2>Notes</h2>
       <ul> 
        <li>The form saves on this device as you type. It is only on this device until you save the PDF.</li>
