@@ -645,24 +645,24 @@
         var below40 = (refRh != null && refRh < 40);
         metDiff("rhRefRh", "rhSenRh", "rhDiff", below40 ? 7 : 9999);
         var dpR = (refRh > 0 && refT != null) ? round2(dewPoint(refRh, refT)) : null;
-        var dps = (senRh > 0 && senT != null) ? round2(dewPoint(senRh, senT)) : null;
-        show("dpRef", dpR == null ? "" : dpR.toFixed(2), false;
-        show("dpsen", dpS == null ? "" : dpS.toFixed(2), false;
+        var dpS = (senRh > 0 && senT != null) ? round2(dewPoint(senRh, senT)) : null;
+        show("dpRef", dpR == null ? "" : dpR.toFixed(2), false);
+        show("dpSen", dpS == null ? "" : dpS.toFixed(2), false);
         if (dpR == null || dpS == null) {
           show("dpDiff", "", false);
         } else {
-          var dd = rouns2(Math.abs(dpR - dpS));
+          var dd = round2(Math.abs(dpR - dpS));
           show ("dpDiff", dd.toFixed(2), !below40 && dd > 1.5);
         }
    // Rain gauge: compare mL per tip
         var rT = num("rgRefTips");
-        var rM = num("rgRefM1");
+        var rM = num("rgRefMl");
         var sT = num("rgSenTips");
-        var sM = num("rgSenM1");
+        var sM = num("rgSenMl");
         if (rT > 0 && rM > 0 && sT > 0 && sM != null) {
-          var refPer = rM / rT
+          var refPer = rM / rT;
           var senPer = sM / sT;
-          var rg = round2(Math.aabs(senPer - refPer) / refPer * 100);
+          var rg = round2(Math.abs(senPer - refPer) / refPer * 100);
           show("rgDiff", rg.toFixed(2), rg > 10);
         } else { 
           show("rgDiff", "", false);
@@ -671,11 +671,11 @@
         var pctSum = 0;
         var rows = 0;
         for (var i = 1; i <= solarRows; i++) {
-          var da = metDiff("srRef" + i, "srSen" + i, "srDif" + i, 9999);
+          var d = metDiff("srRef" + i, "srSen" + i, "srDif" + i, 9999);
           if (d == null) {
-            show(srPct" + i, "", false);
+            show("srPct" + i, "", false);
           } else {
-            var p round2(d / 3000 * 100); 
+            var p = round2(d / 3000 * 100); 
             show("srPct" + i, p.toFixed(2), p > 5);
             pctSum += d/ 3000 * 100;
             rows++;
@@ -702,7 +702,7 @@
           html += '<tr><td><input id="srRef' + i + '" type="number"></td><td><input id="srSen' + i + '" type="number"></td>' +
                 '<td><span class="out" id="srDif' + i + '"></span></td><td><span class="out" id="srPct' + i + '"></span></td></tr>';
         }
-        document.getElementById("solarTable).innterHTML += html;
+        document.getElementById("solarTable").innterHTML += html;
       }
    // The forms on this page: which part of the page, where it's saved, and its PDF name
       var forms = {
