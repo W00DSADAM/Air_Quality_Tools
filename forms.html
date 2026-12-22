@@ -331,6 +331,43 @@
         </table>
       </div> 
       <div class="card">
+        <h2>Relative Humidity and Dew Point</h2>
+        <div class="fields">
+          <div><label for="mdRh">Model / Serial</label><input id="mdRh" type="text"></div>
+        </div>
+        <table>
+          <tr><th></th><th>RH (%)</th><th>Temp (°C)</th><th>Dew Point (°C)</th></tr>
+          <tr><th>Reference</th><td><input id="rhRefRh" type="number"></td><td><input id="rhRefT" type="number"></td><td><span class="out" id="dpRef"></span></td></tr>
+          <tr><th>Sensor</th><td><input id="rhSenRh" type="number"></td><td><input id="rhSenT" type="number"></td><td><span class="out" id="dpSen"></span></td></tr>
+          <tr><th>Difference</th><td><span class="out" id="rhDiff"></span></td><td></td><td><span class="out" id="dpDiff"></span></td></tr>
+        </table>
+        <p class="note">±7% RH difference below 40% RH; ±1.5 °C dew point difference at 40% RH and above.</p>
+      </div>
+
+      <div class="card">
+        <h2>Rain Gauge (±10%)</h2>
+        <div class="fields">
+          <div><label for="mdRain">Model / Serial</label><input id="mdRain" type="text"></div>
+        </div>
+        <table>
+          <tr><th></th><th>Tips</th><th>Volume (mL)</th></tr>
+          <tr><th>Reference</th><td><input id="rgRefTips" type="number"></td><td><input id="rgRefMl" type="number"></td></tr>
+          <tr><th>Sensor</th><td><input id="rgSenTips" type="number"></td><td><input id="rgSenMl" type="number"></td></tr>
+          <tr><th>Difference (%)</th><td><span class="out" id="rgDiff"></span></td><td></td></tr>
+        </table>
+      </div>
+
+      <div class="card">
+        <h2>Solar Radiation (±5% of 3000 W/m² full scale)</h2>
+        <div class="fields">
+          <div><label for="mdSolar">Model / Serial</label><input id="mdSolar" type="text"></div>
+        </div>
+        <table id="solarTable">
+          <tr><th>Reference (W/m²)</th><th>Sensor (W/m²)</th><th>Diff (W/m²)</th><th>Diff (%)</th></tr>
+        </table>
+        <p>Average % at full scale: <span class="out" id="srAvg"></span></p>
+      </div>
+      <div class="card">
         <div class="fields">
           <div><label for="mTimeUp">Time Up</label><input id="mTimeUp" type="time"></div>
           <div class="wide"><label for="mComments">Comments</label><textarea id="mComments"></textarea></div>
@@ -600,6 +637,72 @@
         flagBox("wdCcw", 11.0);
         flagBox("wsCw", 1.0);
         flagBox("wsCcw", 1.0);
+    // Relative humidity and dew point. Below 40% RH the RH difference is checked; at 40% and above, the dew point.
+        var refRh = num("rhRefRh");
+        var refT = num("rhRefT");
+        var senRh = num("rhSenRh");
+        var senT = num("rhSenT");
+        var below40 = (refRh != null && refRh < 40);
+        metDiff("rhRefRh", "rhSenRh", "rhDiff", below40 ? 7 : 9999);
+        var dpR = (refRh > 0 && refT != null) ? round2(dewPoint(refRh, refT)) : null;
+        var dps = (senRh > 0 && senT != null) ? round2(dewPoint(senRh, senT)) : null;
+        show("dpRef", dpR == null ? "" : dpR.toFixed(2), false;
+        show("dpsen", dpS == null ? "" : dpS.toFixed(2), false;
+        if (dpR == null || dpS == null) {
+          show("dpDiff", "", false);
+        } else {
+          var dd = rouns2(Math.abs(dpR - dpS));
+          show ("dpDiff", dd.toFixed(2), !below40 && dd > 1.5);
+        }
+   // Rain gauge: compare mL per tip
+        var rT = num("rgRefTips");
+        var rM = num("rgRefM1");
+        var sT = num("rgSenTips");
+        var sM = num("rgSenM1");
+        if (rT > 0 && rM > 0 && sT > 0 && sM != null) {
+          var refPer = rM / rT
+          var senPer = sM / sT;
+          var rg = round2(Math.aabs(senPer - refPer) / refPer * 100);
+          show("rgDiff", rg.toFixed(2), rg > 10);
+        } else { 
+          show("rgDiff", "", false);
+        }
+   // Solar radiation: percent of 3000 w/m2 full scale
+        var pctSum = 0;
+        var rows = 0;
+        for (var i = 1; i <= solarRows; i++) {
+          var da = metDiff("srRef" + i, "srSen" + i, "srDif" + i, 9999);
+          if (d == null) {
+            show(srPct" + i, "", false);
+          } else {
+            var p round2(d / 3000 * 100); 
+            show("srPct" + i, p.toFixed(2), p > 5);
+            pctSum += d/ 3000 * 100;
+            rows++;
+          }
+        }
+        if (rows > 0) {
+          var avg = round2(pctSum / rows);
+          show("srAvg", avg.toFixed(2), avg > 5);
+        } else { 
+          show("srAvg", "", false);
+        }
+      }
+   // Dew point from RH and temperature (Magnus formula, NOAA constants)
+      function dewPoint(rh, t) {
+        var g = Math.log(rh / 100) + 17.625 * t / (243.04 + t);
+        return 243.04 * g / (17.625 - g);
+      }
+   // How many solar rows the form has
+      var solarRows = 6;
+   // Build the met tower rows that repeat
+      function buildMet() {
+        var html = "";
+        for (var i = 1; i <= solarRows; i++) {
+          html += '<tr><td><input id="srRef' + i + '" type="number"></td><td><input id="srSen' + i + '" type="number"></td>' +
+                '<td><span class="out" id="srDif' + i + '"></span></td><td><span class="out" id="srPct' + i + '"></span></td></tr>';
+        }
+        document.getElementById("solarTable).innterHTML += html;
       }
    // The forms on this page: which part of the page, where it's saved, and its PDF name
       var forms = {
@@ -694,6 +797,7 @@
       buildStatus("asFound", "af", "Data Stop");
       buildStatus("asLeft", "al", "Data Start");
       buildMaint();
+      buildMet();
       loadForm(forms.bam);
       loadForm(forms.met);
       try { 
