@@ -176,10 +176,10 @@
 
     <div class="card no-print">
       <p><select id="formType" onchange="showForm()">
-      <option value="bam">BAM-1020 Monthly Check</option>
-        <option disabled> Teledyne T100 (coming later)</option>
-        <option disabled> Teledyne T400 (coming later)</option>
-        <option value="met"> Met Tower Check</option>
+       <option value="bam">BAM-1020 Monthly Check</option>
+       <option value="t100">Teledyne T100 (SO2) Check</option>
+       <option disabled> Teledyne T400 (coming later)</option>
+       <option value="met"> Met Tower Check</option>
       </select></p>
       <button onclick="savePdf()">Save as PDF</button>
       <button onclick="newForm()">Start a new form</button>
@@ -398,6 +398,51 @@
         </div>
       </div>
     </div>
+      <div id="t100Form" style="display: none;">
+      <div class="card">
+        <h2>Teledyne T100 (SO2) Check</h2>
+        <div class="fields">
+          <div><label for="shDate">Date &amp; Time</label><input id="shDate" type="datetime-local"></div>
+          <div><label for="shSite">Site</label><input id="shSite" type="text"></div>
+          <div><label for="shInv">Inventory (Serial Number)</label><input id="shInv" type="text"></div>
+          <div><label for="shTech">Technician</label><input id="shTech" type="text"></div>
+          <div class="wide"><label for="shRef">Reference Standard Device &amp; S/N</label><input id="shRef" type="text"></div>
+          <div><label for="sDevCal">Calibrator</label><input id="sDevCal" type="text"></div>
+          <div><label for="sDevZero">Zero Air</label><input id="sDevZero" type="text"></div>
+          <div><label for="sDevGas">Gas Cylinder</label><input id="sDevGas" type="text"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>As Found</h2>
+        <div class="fields" id="sFound"></div>
+        <label class="check"><input id="sFilter" type="checkbox"> Change or Replace Particulate Filter (monthly or as needed)</label>
+      </div>
+
+      <div class="card">
+        <h2>Zero, Span and Precision</h2>
+        <table>
+          <tr><th></th><th>Zero (ppb) (&lt; ±5.1 ppb)</th><th>Span (ppb) (&lt; ±10.1%)</th><th>Precision (&lt; ±1.5 ppb or &lt; ±10.1%)</th></tr>
+          <tr><th>Actual</th><td><input id="sZeroAct" type="number"></td><td><input id="sSpanAct" type="number"></td><td><input id="sPrecAct" type="number"></td></tr>
+          <tr><th>Reference</th><td><input id="sZeroRef" type="number"></td><td><input id="sSpanRef" type="number"></td><td><input id="sPrecRef" type="number"></td></tr>
+          <tr><th>Raw Difference</th><td><span class="out" id="sZeroRaw"></span></td><td></td><td><span class="out" id="sPrecRaw"></span></td></tr>
+          <tr><th>Percent Difference</th><td></td><td><span class="out" id="sSpanPct"></span></td><td><span class="out" id="sPrecPct"></span></td></tr>
+          <tr><th>Calibrated Value</th><td><input id="sZeroCal" type="number"></td><td><input id="sSpanCal" type="number"></td><td><input id="sPrecCal" type="number"></td></tr>
+        </table>
+        <p class="note" id="sPrecNote"></p>
+      </div>
+
+      <div class="card">
+        <h2>As Left</h2>
+        <div class="fields" id="sLeft"></div>
+      </div>
+
+      <div class="card">
+        <div class="fields">
+          <div class="wide"><label for="sComments">Comments</label><textarea id="sComments"></textarea></div>
+        </div>
+      </div>
+    </div>
     <div class="card no-print">
       <h2>Notes</h2>
       <ul> 
@@ -407,6 +452,7 @@
        <li>Values outside the tolerance in each heading show in red.</li>
        <li>Met tower: differences are the size of the difference, with no sign, rounded to 2 decimals. Solar Diff (%) is of 3000 W/m² full scale. The rain gauge compares mL per tip. Wind direction normalized values use the average error rounded to 2 decimals. These match the eSIMS form.</li>
        <li>Each form is saved separately, so switching forms keeps both.</li>
+       <li>T100: differences keep their sign and are rounded to 2 decimals. Zero = Actual − Reference; Span % and Precision % = (Actual − Reference) ÷ Reference × 100; Precision raw = Reference − Actual. These match the eSIMS form.</li>
        <li>Full details and test results: <a href="user-guide.txt">user guide</a>.</li>
       </ul>
      </div>
@@ -575,6 +621,7 @@
       clockDiff("clkSampMon", "clkRefMon", "clkDiffMon");
       clockDiff("clkSampLog", "clkRefLog", "clkDiffLog");
       calcMet();
+      calcT100();
       var b = num("cmpBam");
       var l = num("cmpLog");
       if (b == null || l == null) {
@@ -795,10 +842,107 @@
         }
         document.getElementById("wdTable").innerHTML += html;
       }
-   // The forms on this page: which part of the page, where it's saved, and its PDF name
+  // --------------- Teledyne T100 and T400 forms -------------
+  // The readings in the As Found and As Left sections: [id, label, lowest, highest]
+  // null means that side has no fixed limit (for example, "ambient ± 2"), so it is never flagged.
+    var t100Readings = [
+      ["Conc", "Current SO2 Conc. (ppb)", null, null],
+      ["NormPmt", "Norm PMT (mV) (-20 to 150)", -20, 150],
+      ["DarkLamp", "Dark Lamp (mV) (-50 to 200)", -50, 200],
+      ["Stabil", "Stabil (ppb) (≤ 1.0)", null, 1.0],
+      ["UvLamp", "UV Lamp (mV) (1000 to 4900)", 1000, 4900],
+      ["Slope", "Slope (0.7 to 1.3)", 0.7, 1.3],
+      ["Stabil2", "Stabil2 (ppb) (≤ 1.0)", null, 1.0],
+      ["UvStb", "UV STB (mV)", null, null],
+      ["Offset", "Offset (mV) (-250 to 250)", -250, 250],
+      ["Press", "Samp Press (in Hg) (ambient ± 2)", null, null],
+      ["LampRatio", "Lamp Ratio (%) (30 to 120)", 30, 120],
+      ["Hvps", "HVPS (V) (400 to 900)", 400, 900],
+      ["Flow", "Sample Flow (cc) (585 to 715)", 585, 715],
+      ["StrLgt", "Str. LGT (ppb) (≤ 100 with zero air)", null, 100],
+      ["RcellT", "RCell Temp (°C) (49 to 51)", 49, 51],
+      ["PmtSig", "PMT Signal (mV) (0 to 5000)", 0, 5000],
+      ["DarkPmt", "Dark PMT (mV) (-50 to 200)", -50, 200],
+      ["BoxT", "Box Temp (°C) (ambient ± 5)", null, null],
+      ["PmtT", "PMT Temp (°C) (5 to 9, stable)", 5, 9]
+    ];
+  // Build one As Found or As Left section of number boxes
+      function buildReadings(boxId, prefix, list) {
+        var html = "";
+        for (var i = 0; i < list.length; i++) {
+          var id = prefix + list[i][0];
+          html += '<div><label for ="' + id + '">' + list[i][1] + '</label><input id="' + id + '" type ="number"></div>';
+        }
+        document.getElementById(boxId).innerHTML = html;
+      }
+  // Turn each reading's box red if it's outside its range
+      function flagReadings(prefix, list) {
+        for (var i = 0; i < list.length; i++) {
+          var id = prefix + list[i][0];
+          var v = num(id);
+          var low = list[i][2];
+          var high = list[i][3];
+          var bad = (v != null) && ((low != null && v < low) || (high != null && v > high));
+          dodument.getElementById(id).className = bad ? "bad" : "";
+        }
+      }
+  // Precision passes if either the raw or the percent difference is within its limit
+      function precisionNote(noteId, raw, pct, rawLimit, pctLimit) {
+        var note = document.getElementById(noteId);
+        if (raw == null) {
+          note.textContent = "";
+        } else if (Math.abs(raw) < rawLimit) {
+          note.textContent = "Precision check passed; raw difference is within criteria.";
+        } else if (Math.abs(pct) < pctLimit) {
+          note.textContent = "Precision check passed; percent difference is within criteria.;
+        } else {
+          note.textContent = "Precision check failed; raw and percent differences are both outside criteria.";
+        }
+      }
+  // T100: rounded to 2 decimals and keeps its sign, the way ESIMS shows it
+      function calcT100() {
+        flagReadings("sf", t100Readings);
+        flagReadings("sl", t100Readings);
+  // Zero: Actual - Reference
+        var a = num("sZeroAct");
+        var r = num("sZeroRef");
+        if (a == null || r == null) {
+          show ("sZeroRaw", "", false);
+        } else {
+          var z = round2(a - r);
+          show("sZeroRaw", z.toFixed(2), Math.abs(z) >= 5.1);
+        }
+  // Span: (Actual - Reference) / Reference x 100
+  a = num("sSpanAct");
+  r = num("sSpanRef");
+  if (a == null || r == null || r == 0) {
+    show("sSpanPct", "", false);
+  } else {
+    var sp = round2((a-r) / r * 100);
+    show("sSpanPct", sp.toFixed(2), Math.abs(sp) >= 10.1);
+  }
+  // Precision: raw is Reference - Actual; percent is (Actual - Reference) / Referene x 100
+  a = num("sPrecAct");
+  r = num("sPrecRef");
+  var raw = null;
+  var pct = null;
+  if (a == null || r == null || r == 0) {
+    show("sPrecRaw", "", false);
+    show("sPrecPct", "", false);
+  } else {
+    raw = round2(r - a);
+    pct = round2((a - r) / r * 100);
+    show("sPrecRaw", raw.toFixed(2), Math.abs(raw) >= 1.5);
+    show("sPrecPct", pct.toFixed(2), Math.abs(pct) >= 10.1);
+  }
+  precisionNote("sPrecNote", raw, pct, 1.5, 10.1);
+ }
+    
+  // The forms on this page: which part of the page, where it's saved, and its PDF name
       var forms = {
         bam: { div: "bamForm", key: "aqForm-bam", title: "BAM Monthly Check", site: "hdrSite", date: "hdrDate" },
-        met: {div: "metForm", key: "aqForm-met", title: "Met Tower Check", site: "mhSite", date: "mhDate" }
+        met: {div: "metForm", key: "aqForm-met", title: "Met Tower Check", site: "mhSite", date: "mhDate" },
+        t100: { div: "t100Form", key: "aqForm-t100", title: "T100 SO2 Check", site: "shSite", date: "shDate" }
       };
       // The form picked in the dropdown
       function current() {
@@ -889,8 +1033,11 @@
       buildStatus("asLeft", "al", "Data Start");
       buildMaint();
       buildMet();
-      loadForm(forms.bam);
-      loadForm(forms.met);
+      buildReadings("sFound", "sf", t100Readings);
+      buildReadings("sLeft", "sl", t100Readings);
+     for (var name in forms) {
+       loadForm(forms[name]);
+     }
       try { 
         var last = localStorage.getItem("aqForm-current");
         if (last != null && forms[last] != null) {
