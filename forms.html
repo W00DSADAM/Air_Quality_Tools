@@ -292,9 +292,10 @@
         <div class="fields">
           <div><label for="mhDate">Date &amp; Time</label><input id="mhDate" type="datetime-local"></div>
           <div><label for="mhSite">Site</label><input id="mhSite" type="text"></div>
-          <div><label for="mhInv">Inventory</label><input id="mhInv" type="text"></div>
-          <div><label for="mhTech">Technicican</label><input id="mhTech" type="text"></div>
-          <div class="wide"><label for="mhRef">Reference Standard Device & amp; S/N</label><input id="mhRef" type="text"></div>
+          <div><label for="mhInv">Inventory (Serial Number)</label><input id="mhInv" type="text"></div>
+          <div><label for="mhTech">Technician</label><input id="mhTech" type="text"></div>
+          <div class="wide"><label for="mhRef">Reference Standard Device &amp; S/N</label><input id="mhRef" type="text"></div>
+          <div><label for="mTimeDown">Time Down</label><input id="mTimeDown" type="time"></div>
         </div>
       </div>
 
@@ -488,7 +489,7 @@
         show("cmpDiff", d.toFixed(2), d > 1);
       }
     }
-   // The forms on this page: which part of the page, where it's save, and its PDF name
+   // The forms on this page: which part of the page, where it's saved, and its PDF name
       var forms = {
         bam: { div: "bamForm", key: "aqForm-bam", title: "BAM Monthly Check", site: "hdrSite", date: "hdrDate" },
         met: {div: "metForm", key: "aqForm-met", title: "Met Tower Check", site: "mhSite", date: "mhDate" }
@@ -500,7 +501,7 @@
       // Show the picked form, hide the others, and remember the choice
       function showForm() {
         for (var name in forms) {
-          document.getElementById(forms[name]div).style.display = forms[name] == current ()) ? "block" : "none";
+          document.getElementById(forms[name].div).style.display = (forms[name] == current ()) ? "block" : "none";
         }
         try {
           localStorage.setItem("aqForm-current", document.getElementById("formType").value);
@@ -509,7 +510,7 @@
       // Save every box in one form on this device
       function saveForm(f) {
         var data = {};
-        var boxes = document.querySelectorAll("#" + f.div + " input, #" + f.div + " textarea")
+        var boxes = document.querySelectorAll("#" + f.div + " input, #" + f.div + " textarea");
         for (var i = 0; i < boxes.length; i++) {
           data[boxes[i].id] = (boxes[i].type == "checkbox") ? boxes[i].checked : boxes[i].value;
         }
@@ -520,7 +521,7 @@
           document.getElementById("saveNote").textContent = "Couldn't save on this device. Save a PDF before closing.";
         }
       }
-      // Put on form's saved boxes back
+      // Put one form's saved boxes back
       function loadForm(f) {
         var saved = null;
         try {
@@ -532,7 +533,7 @@
           return;
         }
         var data = JSON.parse(saved);
-        for (var id in data)
+        for (var id in data) {
           var box = document.getElementById(id);
         if (box == null) { 
           continue;
@@ -543,7 +544,7 @@
           box.value = data[id];
         }
       }
-      document.getElementById("saveNote").textContent = "Your save form was restored."
+      document.getElementById("saveNote").textContent = "Your save form was restored.";
     }
 
     // Clear the picked form after asking
@@ -564,7 +565,7 @@
           }
         }
         calcAll();
-        document.getElementById(saveNote).textContent = "Started a new form.";
+        document.getElementById("saveNote").textContent = "Started a new form.";
       }
 
       // Save as PDF: name the file from the form, site and date, then open the print dialog
@@ -578,7 +579,7 @@
         document.title = oldTitle;
       }
       //Set up the page
-      buildStatue("asFound", "af", "Data Stop");
+      buildStatus("asFound", "af", "Data Stop");
       buildStatus("asLeft", "al", "Data Start");
       buildMaint();
       loadForm(forms.bam);
@@ -589,7 +590,7 @@
           document.getElementById("formType").value = last;
         }
       } catch (e) { }
-      showform();
+      showForm();
       calcAll();
       for (var name in forms) {
         (function (f) {
