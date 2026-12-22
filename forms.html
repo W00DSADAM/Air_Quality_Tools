@@ -178,7 +178,7 @@
       <p><select id="formType" onchange="showForm()">
        <option value="bam">BAM-1020 Monthly Check</option>
        <option value="t100">Teledyne T100 (SO2) Check</option>
-       <option disabled> Teledyne T400 (coming later)</option>
+       <option value="t400">Teledyne T400 (O3) Check</option>
        <option value="met"> Met Tower Check</option>
       </select></p>
       <button onclick="savePdf()">Save as PDF</button>
@@ -442,6 +442,62 @@
           <div class="wide"><label for="sComments">Comments</label><textarea id="sComments"></textarea></div>
         </div>
       </div>
+      </div>
+    <div id="t400Form" style="display: none;">
+      <div class="card">
+        <h2>Teledyne T400 (O3) Check</h2>
+        <div class="fields">
+          <div><label for="ohDate">Date &amp; Time</label><input id="ohDate" type="datetime-local"></div>
+          <div><label for="ohSite">Site</label><input id="ohSite" type="text"></div>
+          <div><label for="ohInv">Inventory (Serial Number)</label><input id="ohInv" type="text"></div>
+          <div><label for="ohTech">Technician</label><input id="ohTech" type="text"></div>
+          <div class="wide"><label for="ohRef">Reference Standard Device &amp; S/N</label><input id="ohRef" type="text"></div>
+          <div><label for="oDevCal">Calibrator</label><input id="oDevCal" type="text"></div>
+          <div><label for="oDevZero">Zero Air</label><input id="oDevZero" type="text"></div>
+          <div><label for="oDevGas">Gas Cylinder</label><input id="oDevGas" type="text"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>As Found</h2>
+        <div class="fields" id="oFound"></div>
+      </div>
+
+      <div class="card">
+        <h2>Zero, Span and Precision (every 2 weeks)</h2>
+        <table>
+          <tr><th></th><th>Zero (ppb) (&lt; ±5.1 ppb)</th><th>Span (&lt; ±7.1%)</th><th>Precision (&lt; ±1.5 ppb or &lt; ±7.1%)</th></tr>
+          <tr><th>T400 Reading</th><td><input id="oZeroAct" type="number"></td><td><input id="oSpanAct" type="number"></td><td><input id="oPrecAct" type="number"></td></tr>
+          <tr><th>Reference (T700(U) Actual)</th><td><input id="oZeroRef" type="number"></td><td><input id="oSpanRef" type="number"></td><td><input id="oPrecRef" type="number"></td></tr>
+          <tr><th>Raw Difference</th><td><span class="out" id="oZeroRaw"></span></td><td></td><td><span class="out" id="oPrecRaw"></span></td></tr>
+          <tr><th>Percent Difference</th><td></td><td><span class="out" id="oSpanPct"></span></td><td><span class="out" id="oPrecPct"></span></td></tr>
+          <tr><th>Calibrated Value</th><td><input id="oZeroCal" type="number"></td><td><input id="oSpanCal" type="number"></td><td><input id="oPrecCal" type="number"></td></tr>
+        </table>
+        <p class="note" id="oPrecNote"></p>
+        <label class="check"><input id="oFilter" type="checkbox"> Changed Particulate Filter</label>
+      </div>
+
+      <div class="card">
+        <h2>As Left</h2>
+        <div class="fields" id="oLeft"></div>
+      </div>
+
+      <div class="card">
+        <h2>Clock Check (±5 min)</h2>
+        <table>
+          <tr><th>Reference Time</th><td><input id="oClkRef" type="time"></td></tr>
+          <tr><th>Monitor Time</th><td><input id="oClkMon" type="time"></td></tr>
+          <tr><th>Ultimate Time</th><td><input id="oClkUlt" type="time"></td></tr>
+          <tr><th>Difference, Reference and Monitor</th><td><span class="out" id="oClkDifMon"></span></td></tr>
+          <tr><th>Difference, Reference and Ultimate</th><td><span class="out" id="oClkDifUlt"></span></td></tr>
+        </table>
+      </div>
+
+      <div class="card">
+        <div class="fields">
+          <div class="wide"><label for="oComments">Comments</label><textarea id="oComments"></textarea></div>
+        </div>
+      </div>
     </div>
     <div class="card no-print">
       <h2>Notes</h2>
@@ -453,6 +509,7 @@
        <li>Met tower: differences are the size of the difference, with no sign, rounded to 2 decimals. Solar Diff (%) is of 3000 W/m² full scale. The rain gauge compares mL per tip. Wind direction normalized values use the average error rounded to 2 decimals. These match the eSIMS form.</li>
        <li>Each form is saved separately, so switching forms keeps both.</li>
        <li>T100: differences keep their sign and are rounded to 2 decimals. Zero = Actual − Reference; Span % and Precision % = (Actual − Reference) ÷ Reference × 100; Precision raw = Reference − Actual. These match the eSIMS form.</li>
+      <li>T400: differences keep their sign and are cut off at 2 decimals. Zero and Precision raw = T400 − Reference; Span % and Precision % = (Reference − T400) ÷ Reference × 100. These match the eSIMS form.</li>
        <li>Full details and test results: <a href="user-guide.txt">user guide</a>.</li>
       </ul>
      </div>
@@ -622,6 +679,7 @@
       clockDiff("clkSampLog", "clkRefLog", "clkDiffLog");
       calcMet();
       calcT100();
+      calcT400();
       var b = num("cmpBam");
       var l = num("cmpLog");
       if (b == null || l == null) {
@@ -937,12 +995,79 @@
   }
   precisionNote("sPrecNote", raw, pct, 1.5, 10.1);
  }
-    
+   var t400Readings = [
+      ["Conc", "Current O3 Conc. (ppb)", null, null],
+      ["Pres", "Pres (in Hg absolute) (ambient ± 2)", null, null],
+      ["BoxT", "Box Temp (°C) (10 to 50)", 10, 50],
+      ["Stabil", "Stabil (ppb)", null, null],
+      ["Flow", "Sample Flow (cc/min) (800 ± 80)", 720, 880],
+      ["Slope", "Slope (1.0 ± 0.15)", 0.85, 1.15],
+      ["Meas", "O3 Meas (mV) (2500 to 4800)", 2500, 4800],
+      ["SampT", "Sample Temp (°C) (10 to 50)", 10, 50],
+      ["Offset", "Offset (mV) (-5 to 5)", -5, 5],
+      ["Ref", "O3 Ref (mV) (2500 to 4800)", 2500, 4800],
+      ["PhotoT", "Photo Temp (°C) (58 ± 1)", 57, 59]
+    ];
+  // Minutes between two time boxes, shown as "3 Minutes"
+      function minuteDiff(aId, bId, outId, limit) {
+        var a = minutes(aId);
+        var b = minutes(bId);
+        if (a == null || b == null) {
+          show(outId, "", false);
+          return;
+        }
+        var d = Math.abs(a - b);
+        if (d > 720) { d = 1440 - d; }  // across midnight
+        d = Math.round(d);
+        show(outId, d + " Minutes", d > limit);
+      }
+  // T400: cut off at 2 decimals and keeps its sign, the way eSIMS shows it
+      function calcT400() {
+        flagReadings("of", t400Readings);
+        flagReadings("ol", t400Readings);
+  // zero: T400 - Reference
+        var a = num("oZeroAct");
+        var r = num("oZeroRef");
+        if (a == null || r == null) {
+          show("oZeroRaw", "", false);
+        } else { 
+          var z = cut2(a - r);
+          show("oZeroRaw", z.toFixed(2), Math.abs(z) >= 5.1);
+        }
+  // Span: (Reference - T400) / Reference x 100
+        a = num("oSpanAct");
+        r = num("oSpanRef");
+        if (a == null || r == null || r == 0) {
+          show("oSpanPct", "", false);
+        } else {
+          var sp = cut2((r - a) / r * 100);
+          show("oSpanPct", sp.toFixed(2), Math.abs(sp) >= 7.1);
+        }
+  // Precision: raw is T400 - Reference; percent is (Reference - T400) / Reference x 100
+  a = num("oPrecAct");
+  r = num("oPrecRef");
+  var raw = null;
+  var pct = null;
+  if (a == null || r == null || r == 0) {
+    show("oPrecRaw", "", false);
+    show("oPrecPct", "", false);
+  } else {
+    raw = cut2(a - r);
+    pct = cut2((r - a) / r * 100);
+    show("oPrecRaw", raw.toFixed(2), Math.abs(raw) >= 1.5);
+    show("oPrecPct", pct.toFixed(2), Math.abs(pct) >= 7.1);
+  }
+  precisionNote("oPrecNote", raw, pct, 1.5, 7.1);
+
+  minuteDiff("oClkRef", "oClkMon", "oClkDifMon", 5);
+  minuteDiff("oClkRef", "oClkUlt", "oClkDifUlt", 5);
+}
   // The forms on this page: which part of the page, where it's saved, and its PDF name
       var forms = {
         bam: { div: "bamForm", key: "aqForm-bam", title: "BAM Monthly Check", site: "hdrSite", date: "hdrDate" },
         met: {div: "metForm", key: "aqForm-met", title: "Met Tower Check", site: "mhSite", date: "mhDate" },
-        t100: { div: "t100Form", key: "aqForm-t100", title: "T100 SO2 Check", site: "shSite", date: "shDate" }
+        t100: { div: "t100Form", key: "aqForm-t100", title: "T100 SO2 Check", site: "shSite", date: "shDate" },
+        t400: { div: "t400Form", key: "aqForm-t400", title: "T400 O3 Check", site: "ohSite", date: "ohDate" }
       };
       // The form picked in the dropdown
       function current() {
@@ -1035,6 +1160,8 @@
       buildMet();
       buildReadings("sFound", "sf", t100Readings);
       buildReadings("sLeft", "sl", t100Readings);
+      buildReadings("oFound", "of", t400Readings);
+      buildReadings("oLeft", "ol", t400Readings);
      for (var name in forms) {
        loadForm(forms[name]);
      }
