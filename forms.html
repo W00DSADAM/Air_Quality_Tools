@@ -367,6 +367,30 @@
         </table>
         <p>Average % at full scale: <span class="out" id="srAvg"></span></p>
       </div>
+       <div class="card">
+        <h2>Wind Speed Accuracy Test</h2>
+        <div class="fields">
+          <div><label for="mdWsAcc">Model / Serial</label><input id="mdWsAcc" type="text"></div>
+        </div>
+        <table id="wsTable">
+          <tr><th>Audit (RPM)</th><th>Audit (m/s)</th><th>Data Logger Output</th><th>Diff (m/s)</th><th>Diff (%)</th></tr>
+        </table>
+        <p class="note">Acceptable: ≤ 0.25 m/s below 5.0 m/s; ≤ 5% (and under 2.5 m/s) at 5.0 m/s and above.</p>
+      </div>
+
+      <div class="card">
+        <h2>Wind Direction Linearity Test (±3°)</h2>
+        <div class="fields">
+          <div><label for="mdWdLin">Model / Serial</label><input id="mdWdLin" type="text"></div>
+        </div>
+        <table id="wdTable">
+          <tr><th>Audit Setting (°)</th><th>Data Logger Output (°)</th><th>Error (°)</th><th>Normalized Output (°)</th><th>Normalized Error (°)</th></tr>
+        </table>
+        <table>
+          <tr><th>Dead zone on WD potentiometer (°)</th><td><input id="wdDzFrom" type="number"></td><th>to</th><td><input id="wdDzTo" type="number"></td></tr>
+        </table>
+        <p>Average error: <span class="out" id="wdAvg"></span> &nbsp; Largest absolute normalized error: <span class="out" id="wdMax"></span></p>
+      </div>
       <div class="card">
         <div class="fields">
           <div><label for="mTimeUp">Time Up</label><input id="mTimeUp" type="time"></div>
@@ -381,6 +405,8 @@
        <li>Temperature and pressure Diff is the size of the difference, with no sign, to 2 decimals.</li>
        <li>Flow % Diff = (Ref − BAM) ÷ Ref × 100, and Design Value % Diff = (Ref − 16.7) ÷ 16.7 × 100, cut off at 2 decimals. A minus means the BAM reads high. These match the eSIMS form.</li>
        <li>Values outside the tolerance in each heading show in red.</li>
+       <li>Met tower: differences are the size of the difference, with no sign, rounded to 2 decimals. Solar Diff (%) is of 3000 W/m² full scale. The rain gauge compares mL per tip. Wind direction normalized values use the average error rounded to 2 decimals. These match the eSIMS form.</li>
+       <li>Each form is saved separately, so switching forms keeps both.</li>
        <li>Full details and test results: <a href="user-guide.txt">user guide</a>.</li>
       </ul>
      </div>
@@ -687,6 +713,53 @@
         } else { 
           show("srAvg", "", false);
         }
+   // Wind speed accuracy
+        for ( var i = 0; i < windRpm.length; i++) {
+          var audit = windRpm[i] * 0.00512;
+          var out = num("wsOut" + i);
+          if (out == null) {
+            show("wsDif" + i, "", false);
+            show("wsPct" + i, "", false);
+            continue;
+          }
+          var dif = round2(Math.abs(out - audit));
+          var pct = round2(Math.abs(out - audit) / audit * 100);
+          var bad = (audit < 5) ? (dif > 0.25) : (pct > 5 || dif >= 2.5);
+          show("wsDif" + i, dif.toFixed(2), bad);
+          show("wsPct" + i, pct.toFixed(2), bad);
+        }
+   // Wind direction linearity: the average error is rounded first, then used to normalize
+        var errs = [];
+        for (var i = 0; i < wdSettings.length; i++) {
+          var out = num("wdOut" + i);
+          errs.push(out == null ? null : round2(out - wdSettings[i]));
+          show("wdErr" + i, out == null ? "" : errs[i].toFixed(2), false);
+        }
+        var total = 0;
+        var n = 0;
+        for (var i = 0; i < errs.length; i++) {
+          if (errs[i] != null) {
+            total += errs[i];
+            n++;
+          }
+        }
+        var avgErr = (n > 0) ? round2(total / n) : null;
+        show("wdAvg", avgErr == null ? "" : avgErr.toFixed(2), false);
+        var largest = null;
+        for (var i = 0; i < wdSettings.length; i++) {
+          var out = num("wdOut" + i);
+          if (out == null || avgErr == null) {
+            show("wdNOut" + i, "", false);
+            show("wdNErr" + i, "", false);
+            continue;
+          }
+          var ne = round2(errs[i] - avgErr);
+          show("wdNOut" + i, round2(out - avgErr).toFixed(2), false);
+          show("wdNErr" + i, ne.toFixed(2), Math.abs(ne) > 3);
+          if (largest == null || Math.abs(ne) > largest) {
+            largest = Math.abs(ne);
+          }
+        } show("wdMax", largest == null ? "" : largest.toFixed(2), largest != null && largest > 3); 
       }
    // Dew point from RH and temperature (Magnus formula, NOAA constants)
       function dewPoint(rh, t) {
@@ -695,6 +768,9 @@
       }
    // How many solar rows the form has
       var solarRows = 6;
+  // The wind speed audit RPMs and wind direction settings on the form
+      var windRpm = [200, 300, 600, 1000, 1300, 1600, 2300, 2600, 3000];
+      var wdSettings = [20, 50, 80, 110, 140, 170, 200, 220, 250, 280, 310, 340];
    // Build the met tower rows that repeat
       function buildMet() {
         var html = "";
@@ -702,7 +778,22 @@
           html += '<tr><td><input id="srRef' + i + '" type="number"></td><td><input id="srSen' + i + '" type="number"></td>' +
                 '<td><span class="out" id="srDif' + i + '"></span></td><td><span class="out" id="srPct' + i + '"></span></td></tr>';
         }
-        document.getElementById("solarTable").innterHTML += html;
+        document.getElementById("solarTable").innerHTML += html;
+         html = "";
+        for (var i = 0; i < windRpm.length; i++) {
+          html += '<tr><th>' + windRpm[i] + '</th><th>' + (windRpm[i] * 0.00512).toFixed(3) + '</th>' +
+                '<td><input id="wsOut' + i + '" type="number"></td><td><span class="out" id="wsDif' + i + '"></span></td>' +
+                '<td><span class="out" id="wsPct' + i + '"></span></td></tr>';
+        }
+        document.getElementById("wsTable").innerHTML += html;
+
+        html = "";
+        for (var i = 0; i < wdSettings.length; i++) {
+          html += '<tr><th>' + wdSettings[i] + '</th><td><input id="wdOut' + i + '" type="number"></td>' +
+                '<td><span class="out" id="wdErr' + i + '"></span></td><td><span class="out" id="wdNOut' + i + '"></span></td>' +
+                '<td><span class="out" id="wdNErr' + i + '"></span></td></tr>';
+        }
+        document.getElementById("wdTable").innerHTML += html;
       }
    // The forms on this page: which part of the page, where it's saved, and its PDF name
       var forms = {
