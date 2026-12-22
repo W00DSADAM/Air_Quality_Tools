@@ -883,7 +883,7 @@
           var low = list[i][2];
           var high = list[i][3];
           var bad = (v != null) && ((low != null && v < low) || (high != null && v > high));
-          dodument.getElementById(id).className = bad ? "bad" : "";
+          document.getElementById(id).className = bad ? "bad" : "";
         }
       }
   // Precision passes if either the raw or the percent difference is within its limit
@@ -894,7 +894,7 @@
         } else if (Math.abs(raw) < rawLimit) {
           note.textContent = "Precision check passed; raw difference is within criteria.";
         } else if (Math.abs(pct) < pctLimit) {
-          note.textContent = "Precision check passed; percent difference is within criteria.;
+          note.textContent = "Precision check passed; percent difference is within criteria.";
         } else {
           note.textContent = "Precision check failed; raw and percent differences are both outside criteria.";
         }
