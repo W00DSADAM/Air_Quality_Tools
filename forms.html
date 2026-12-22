@@ -175,11 +175,11 @@
     <p class="lede no-print">Fill in a check offline. Everything is saved on this device as you type, so nothing is lost if you lose signal or close the app. When you're done, save a PDF to enter later.</p>
 
     <div class="card no-print">
-      <p><select id="formType">
+      <p><select id="formType" onchange="showForm()">
       <option value="bam">BAM-1020 Monthly Check</option>
         <option disabled> Teledyne T100 (coming later)</option>
         <option disabled> Teledyne T400 (coming later)</option>
-        <option disabled> Met Tower (coming later)</option>
+        <option value="met"> Met Tower Check</option>
       </select></p>
       <button onclick="savePdf()">Save as PDF</button>
       <button onclick="newForm()">Start a new form</button>
@@ -286,6 +286,25 @@
         <div class="fields" id="asLeft"></div>
       </div>
     </div>
+    <div id="metForm" style="display: none;">
+      <div class="card">
+        <h2>Met Tower Check</h2>
+        <div class="fields">
+          <div><label for="mhDate">Date &amp; Time</label><input id="mhDate" type="datetime-local"></div>
+          <div><label for="mhSite">Site</label><input id="mhSite" type="text"></div>
+          <div><label for="mhInv">Inventory</label><input id="mhInv" type="text"></div>
+          <div><label for="mhTech">Technicican</label><input id="mhTech" type="text"></div>
+          <div class="wide"><label for="mhRef">Reference Standard Device & amp; S/N</label><input id="mhRef" type="text"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="fields">
+          <div><label for="mTimeUp">Time Up</label><input id="mTimeUp" type="time"></div>
+          <div class="wide"><label for="mComments">Comments</label><textarea id="mComments"></textarea></div>
+        </div>
+      </div>
+    </div>
     <div class="card no-print">
       <h2>Notes</h2>
       <ul> 
@@ -297,9 +316,6 @@
       </ul>
      </div>
     <script>
-      // Where the form is saved on this device
-      var SAVE_KEY = "aqForm-bam";
-
       // The boxes in the As Found and As Left sections: [id, label]
       var statusFields = [
       ["Conc", "Last Concentration"],
@@ -472,36 +488,53 @@
         show("cmpDiff", d.toFixed(2), d > 1);
       }
     }
-    // Save every box on this device
-    function saveForm() {
-      var data = {};
-      var boxes = document.querySelectorAll("#bamForm input, #bamForm textarea");
-      for (var i = 0; i < boxes.length; i++) {
-        data[boxes[i].id] = (boxes[i].type == "checkbox") ? boxes[i].checked : boxes[i].value;
+   // The forms on this page: which part of the page, where it's save, and its PDF name
+      var forms = {
+        bam: { div: "bamForm", key: "aqForm-bam", title: "BAM Monthly Check", site: "hdrSite", date: "hdrDate" },
+        met: {div: "metForm", key: "aqForm-met", title: "Met Tower Check", site: "mhSite", date: "mhDate" }
+      };
+      // The form picked in the dropdown
+      function current() {
+        return forms[document.getElementById("formType").value];
       }
-      try {
-        localStorage.setItem(SAVE_KEY, JSON.stringify(data));
-        document.getElementById("saveNote").textContent = "Saved on this device at " + new Date().toLocaleTimeString();
-      } catch (e) {
-        document.getElementById("saveNote").textContent = "Couldn't save on this device. Save a PDF before closing.";
+      // Show the picked form, hide the others, and remember the choice
+      function showForm() {
+        for (var name in forms) {
+          document.getElementById(forms[name]div).style.display = forms[name] == current ()) ? "block" : "none";
+        }
+        try {
+          localStorage.setItem("aqForm-current", document.getElementById("formType").value);
+        } catch (e) { }
       }
-    }
-
-    // Put a saved form back in the boxes
-    function loadForm() {
-      var saved = null;
-      try {
-        saved = localStorage.getItem(SAVE_KEY);
-      } catch (e) {
-        return;
+      // Save every box in one form on this device
+      function saveForm(f) {
+        var data = {};
+        var boxes = document.querySelectorAll("#" + f.div + " input, #" + f.div + " textarea")
+        for (var i = 0; i < boxes.length; i++) {
+          data[boxes[i].id] = (boxes[i].type == "checkbox") ? boxes[i].checked : boxes[i].value;
+        }
+        try {
+          localStorage.setItem(f.key, JSON.stringify(data));
+          document.getElementById("saveNote").textContent = "Saved on this device at " + new Date().toLocaleTimeString();
+        } catch (e) {
+          document.getElementById("saveNote").textContent = "Couldn't save on this device. Save a PDF before closing.";
+        }
       }
-      if (saved == null) {
-        return;
-      }
-      var data = JSON.parse(saved);
-      for (var id in data) {
-        var box = document.getElementById(id);
-        if (box == null) {
+      // Put on form's saved boxes back
+      function loadForm(f) {
+        var saved = null;
+        try {
+          saved = localStorage.getItem(f.key);
+        } catch (e) {
+          return;
+        }
+        if (saved == null) {
+          return;
+        }
+        var data = JSON.parse(saved);
+        for (var id in data)
+          var box = document.getElementById(id);
+        if (box == null) { 
           continue;
         }
         if (box.type == "checkbox") {
@@ -510,52 +543,61 @@
           box.value = data[id];
         }
       }
-      document.getElementById("saveNote").textContent = "Your saved form was restored.";
+      document.getElementById("saveNote").textContent = "Your save form was restored."
     }
 
-    // Clear the form after asking
-    function newForm() {
-      if (!confirm("Clear this form and start a new one? Save a PDF first if you need it.")) {
-        return;
-      }
-      try {
-        localStorage.removeItem(SAVE_KEY);
-      } catch (e) { }
-      var boxes = document.querySelectorAll("#bamForm input, #bamForm textarea");
-      for (var i = 0; i < boxes.length; i++) {
-        if (boxes[i].type == "checkbox") {
-          boxes[i].checked = false;
-        } else {
-          boxes[i].value = "";
+    // Clear the picked form after asking
+      function newForm() {
+        var f = current ();
+        if (!confirm("Clear this " + f.title + " and start a new one? Save a PDF first if you need it.")) {
+          return;
         }
+        try { 
+          localStorage.removeItem(f.key);
+        } catch (e) { }
+        var boxes = document.querySelectorAll("#" + f.div + " input, #" + f.div + " textarea");
+        for (var i = 0; i < boxes.length; i++) {
+          if (boxes[i].type == "checkbox") {
+            boxes[i].checked = false;
+          } else {
+            boxes[i].value = "";
+          }
+        }
+        calcAll();
+        document.getElementById(saveNote).textContent = "Started a new form.";
       }
-      calcAll();
-      document.getElementById("saveNote").textContent = "Started a new form.";
-    }
 
-    // Save as PDF: name the file from the site and date, then open the print dialog
-    function savePdf() {
-      var site = document.getElementById("hdrSite").value || "Site";
-      var date = document.getElementById("hdrDate").value.slice(0, 10) || "date";
-      var oldTitle = document.title;
-      document.title = "BAM Monthly Check - " + site + " - " + date;
-      window.print();
-      document.title = oldTitle;
-    }
-    // Set up the page
-    buildStatus("asFound", "af", "Data Stop");
-    buildStatus("asLeft", "al", "Data Start");
-    buildMaint();
-    loadForm();
-    calcAll();
-    document.getElementById("bamForm").addEventListener("input", function () {
+      // Save as PDF: name the file from the form, site and date, then open the print dialog
+      function savePdf() {
+        var f = current();
+        var site = document.getElementById(f.site).value || "Site";
+        var date = document.getElementById(f.date).value.slice(0, 10) || "date";
+        var oldTitle = document.title;
+        document.title = f.title + " - " + site + " - " + date;
+        window.print();
+        document.title = oldTitle;
+      }
+      //Set up the page
+      buildStatue("asFound", "af", "Data Stop");
+      buildStatus("asLeft", "al", "Data Start");
+      buildMaint();
+      loadForm(forms.bam);
+      loadForm(forms.met);
+      try { 
+        var last = localStorage.getItem("aqForm-current");
+        if (last != null && forms[last] != null) {
+          document.getElementById("formType").value = last;
+        }
+      } catch (e) { }
+      showform();
       calcAll();
-      saveForm();
-    });
-    document.getElementById("bamForm").addEventListener("change", function () {
-      calcAll();
-      saveForm();
-    });
+      for (var name in forms) {
+        (function (f) {
+          var div = document.getElementById(f.div);
+          div.addEventListener("input", function () { calcAll(); saveForm(f); });
+          div.addEventListener("change", function () { calcAll(); saveForm(f); });
+        })(forms[name]);
+      }
    </script>
  </body>
 </html>
