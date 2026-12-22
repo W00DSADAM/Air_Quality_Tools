@@ -261,7 +261,6 @@
           <tr><th>Difference</th><td><span class="out" id="clkDiffMon"></span></td><td><span class="out" id="clkDiffLog"></span></td></tr>
         </table>
       </div>
-
       <div class="card">
         <h2>Compare BAM Data to External Datalogger (±1 µg/m³)</h2>
         <table>
@@ -271,7 +270,6 @@
         <p><label class="note" for="midComments">Comments</label></p>
         <textarea id="midComments"></textarea>
       </div>
-
       <div class="card">
         <h2>Maintenance</h2>
         <div id="maint"></div>
@@ -280,7 +278,6 @@
           <tr><td><input id="pumpFound" type="text"></td><td><input id="pumpLeft" type="text"></td></tr>
         </table>
       </div>
-
       <div class="card">
         <h2>As Left</h2>
         <div class="fields" id="asLeft"></div>
@@ -298,7 +295,41 @@
           <div><label for="mTimeDown">Time Down</label><input id="mTimeDown" type="time"></div>
         </div>
       </div>
-
+      <div class="card">
+        <h2>Clock, Orientation and Pressure</h2>
+        <table>
+          <tr><th>Device</th><th>Model / Serial</th><th>Reference</th><th>Sensor</th><th>Difference</th></tr>
+          <tr><th>Datalogger Clock (±15 min)</th><td><input id="mdClock" type="text"></td><td><input id="clkRef" type="time"></td><td><input id="clkSen" type="time"></td><td><span class="out" id="clkDiff"></span></td></tr>
+          <tr><th>Wind Direction Orientation (±5°)</th><td><input id="mdOrient" type="text"></td><td><input id="oriRef" type="number"></td><td><input id="oriSen" type="number"></td><td><span class="out" id="oriDiff"></span></td></tr>
+          <tr><th>Barometric Pressure (±7.5 mmHg)</th><td><input id="mdBaro" type="text"></td><td><input id="bpRef" type="number"></td><td><input id="bpSen" type="number"></td><td><span class="out" id="bpDiff"></span></td></tr>
+          <tr><th>Barometric Pressure, N-Core (±2.25 mmHg)</th><td><input id="mdNcore" type="text"></td><td><input id="ncRef" type="number"></td><td><input id="ncSen" type="number"></td><td><span class="out" id="ncDiff"></span></td></tr>
+        </table>
+      </div>
+      <div class="card">
+        <h2>Temperature (±0.5 °C mean difference)</h2>
+        <div class="fields">
+          <div><label for="md2m">2 Meter Temp. Model / Serial</label><input id="md2m" type="text"></div>
+          <div><label for="md10m">10 Meter Temp. Model / Serial</label><input id="md10m" type="text"></div>
+        </div>
+        <table>
+          <tr><th></th><th>Cold</th><th>Amb</th><th>Hot</th><th>Mean Diff</th></tr>
+          <tr><th>2 m Reference</th><td><input id="t2RefC" type="number"></td><td><input id="t2RefA" type="number"></td><td><input id="t2RefH" type="number"></td><td></td></tr>
+          <tr><th>2 m Sensor</th><td><input id="t2SenC" type="number"></td><td><input id="t2SenA" type="number"></td><td><input id="t2SenH" type="number"></td><td></td></tr>
+          <tr><th>2 m Difference</th><td><span class="out" id="t2DifC"></span></td><td><span class="out" id="t2DifA"></span></td><td><span class="out" id="t2DifH"></span></td><td><span class="out" id="t2Mean"></span></td></tr>
+          <tr><th>10 m Reference</th><td><input id="t10RefC" type="number"></td><td><input id="t10RefA" type="number"></td><td><input id="t10RefH" type="number"></td><td></td></tr>
+          <tr><th>10 m Sensor</th><td><input id="t10SenC" type="number"></td><td><input id="t10SenA" type="number"></td><td><input id="t10SenH" type="number"></td><td></td></tr>
+          <tr><th>10 m Difference</th><td><span class="out" id="t10DifC"></span></td><td><span class="out" id="t10DifA"></span></td><td><span class="out" id="t10DifH"></span></td><td><span class="out" id="t10Mean"></span></td></tr>
+          <tr><th>Delta Temp (±0.1 °C)</th><td><span class="out" id="dtC"></span></td><td><span class="out" id="dtA"></span></td><td><span class="out" id="dtH"></span></td><td></td></tr>
+        </table>
+      </div>
+      <div class="card">
+        <h2>Torque Thresholds</h2>
+        <table>
+          <tr><th>Device</th><th>Model / Serial</th><th>Clockwise (g-cm)</th><th>Counter Clockwise (g-cm)</th></tr>
+          <tr><th>Wind Direction (≤ 11.0 g-cm)</th><td><input id="mdWdTq" type="text"></td><td><input id="wdCw" type="number"></td><td><input id="wdCcw" type="number"></td></tr>
+          <tr><th>Wind Speed (≤ 1.0 g-cm)</th><td><input id="mdWsTq" type="text"></td><td><input id="wsCw" type="number"></td><td><input id="wsCcw" type="number"></td></tr>
+        </table>
+      </div> 
       <div class="card">
         <div class="fields">
           <div><label for="mTimeUp">Time Up</label><input id="mTimeUp" type="time"></div>
@@ -480,6 +511,7 @@
       }
       clockDiff("clkSampMon", "clkRefMon", "clkDiffMon");
       clockDiff("clkSampLog", "clkRefLog", "clkDiffLog");
+      calcMet();
       var b = num("cmpBam");
       var l = num("cmpLog");
       if (b == null || l == null) {
@@ -489,6 +521,86 @@
         show("cmpDiff", d.toFixed(2), d > 1);
       }
     }
+  // ------------- Met tower form ------------
+  // Round to 2 decimals (the met form rounds; the BAM form cuts off)
+      function round2(n) {
+        return Math.round(parseFloat((n * 100).toFixed(6))) / 100;
+      }
+   // Size of (a-b) to 2 decimals, red if over the limit. Gives back the difference, or null if a box is blank. 
+      function metDiff(aId, bId, outId, limit) {
+        var a = num(aId);
+        var b = num(bId);
+        if (a == null || b == null( {
+          show(outId, "", false);
+            return null;
+          }
+        var d = round2(Math.abs(a-b));
+        show(outId, d.toFixed(2), d > limit);
+        return d;
+      }
+      // Turn a typed-in box re (or back) if it's over the limit 
+      function flagbox(id, limit) {
+        var v = num(id);
+        document.getElementById(id).className = (v != null && v > limit) ? "bad" : "";
+      }
+      // Work out every met tower box
+      function calcMet() {
+        // Datalogger clock, in whole minutes
+        var s = minutes("clkSen");
+        var r = minutes(clkRef");
+        if (s == null || r == null) {
+          show("clkDiff", "", false);
+        } else { 
+          var d = Math.abs(s - r);
+          if (d > 720) { d = 1440 - d; } // across midnight
+          d = Math.round(d);
+          show("clkDiff", d + "Minutes", d > 15);
+        }
+   // Wind direction orientation: the angle between, so 358 and 3 are 5 apart
+        var a = num("oriRef");
+        var b = num("oriSen");
+        if (a == null || b == null) {
+          show("oriDiff", "", false);
+        } else { 
+          var o = Math.abs(a - b) % 360;
+          if (o > 180) { o = 360 - o; }
+          o = round2(o);
+          show("oriDiff", o.toFixed(2), o > 5);
+        }
+        mettDiff("bpRef", "bpSen", "bpDiff", 7.5);
+        mettDiff("ncRef", "ncSen", "ncDiff", 2.25);
+
+   // Temperature: each bath, then the mean of the three
+        var levels = ["t2", "t10"];
+        var baths = ["C", "A", "H"];
+        for (var i = 0; i < levels.length; i++) {
+          var L = levels[i]; 
+          var sum = 0;
+          var count = 0;
+          for (var j = 0; j < baths.length; j++) {
+            var d = metDiff(L + "Ref" + baths[j], L + "Sen" + baths[j], L + "Dif" + baths[j], 9999);
+            if (d != null) {
+              sum += d;
+              count++;
+            }
+          }
+          if (count == 3) {
+            var m = round2(sum / 3);
+            show(L + "Mean", m.tofixed(2), m > 0.5);
+          } else {
+            show(L + "Mean", "", false);
+          }
+        }
+   // Delta temp: 10m sensor vs 2m sensor in each bath
+        for (var j = 0; j < baths.length; j++) {
+          metDiff("t10sen" + baths[j], "t2Sen" + baths[j], "dt" + baths[j], 0.1);
+        }
+   // Torque thresholds
+        flagBox("wdCw", 11.0);
+        flagBox("wdCcw", 11.0);
+        flagBox("wsCw", 1.0);
+        flagBox("wsCcw", 1.0);
+      }
    // The forms on this page: which part of the page, where it's saved, and its PDF name
       var forms = {
         bam: { div: "bamForm", key: "aqForm-bam", title: "BAM Monthly Check", site: "hdrSite", date: "hdrDate" },
