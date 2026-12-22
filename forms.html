@@ -530,7 +530,7 @@
       function metDiff(aId, bId, outId, limit) {
         var a = num(aId);
         var b = num(bId);
-        if (a == null || b == null( {
+        if (a == null || b == null) {
           show(outId, "", false);
             return null;
           }
@@ -538,8 +538,8 @@
         show(outId, d.toFixed(2), d > limit);
         return d;
       }
-      // Turn a typed-in box re (or back) if it's over the limit 
-      function flagbox(id, limit) {
+      // Turn a typed-in box red (or back) if it's over the limit 
+      function flagBox(id, limit) {
         var v = num(id);
         document.getElementById(id).className = (v != null && v > limit) ? "bad" : "";
       }
@@ -547,14 +547,14 @@
       function calcMet() {
         // Datalogger clock, in whole minutes
         var s = minutes("clkSen");
-        var r = minutes(clkRef");
+        var r = minutes("clkRef");
         if (s == null || r == null) {
           show("clkDiff", "", false);
         } else { 
           var d = Math.abs(s - r);
           if (d > 720) { d = 1440 - d; } // across midnight
           d = Math.round(d);
-          show("clkDiff", d + "Minutes", d > 15);
+          show("clkDiff", d + " Minutes", d > 15);
         }
    // Wind direction orientation: the angle between, so 358 and 3 are 5 apart
         var a = num("oriRef");
@@ -567,8 +567,8 @@
           o = round2(o);
           show("oriDiff", o.toFixed(2), o > 5);
         }
-        mettDiff("bpRef", "bpSen", "bpDiff", 7.5);
-        mettDiff("ncRef", "ncSen", "ncDiff", 2.25);
+        metDiff("bpRef", "bpSen", "bpDiff", 7.5);
+        metDiff("ncRef", "ncSen", "ncDiff", 2.25);
 
    // Temperature: each bath, then the mean of the three
         var levels = ["t2", "t10"];
@@ -586,14 +586,14 @@
           }
           if (count == 3) {
             var m = round2(sum / 3);
-            show(L + "Mean", m.tofixed(2), m > 0.5);
+            show(L + "Mean", m.toFixed(2), m > 0.5);
           } else {
             show(L + "Mean", "", false);
           }
         }
    // Delta temp: 10m sensor vs 2m sensor in each bath
         for (var j = 0; j < baths.length; j++) {
-          metDiff("t10sen" + baths[j], "t2Sen" + baths[j], "dt" + baths[j], 0.1);
+          metDiff("t10Sen" + baths[j], "t2Sen" + baths[j], "dt" + baths[j], 0.1);
         }
    // Torque thresholds
         flagBox("wdCw", 11.0);
