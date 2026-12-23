@@ -181,6 +181,7 @@
        <option value="t400">Teledyne T400 (O3) Check</option>
        <option value="met"> Met Tower Check</option>
       </select></p>
+      <button onclick="saveCsv()">Save as CSV</button>
       <button onclick="savePdf()">Save as PDF</button>
       <button onclick="newForm()">Start a new form</button>
       <p class="note" id="saveNote"></p>
@@ -1066,7 +1067,7 @@
       var forms = {
         bam: { div: "bamForm", key: "aqForm-bam", title: "BAM Monthly Check", site: "hdrSite", date: "hdrDate" },
         met: {div: "metForm", key: "aqForm-met", title: "Met Tower Check", site: "mhSite", date: "mhDate" },
-        t100: { div: "t100Form", key: "aqForm-t100", title: "T100 SO2 Check", site: "shSite", date: "shDate" },
+        t100: { div: "t100Form", key: "aqForm-t100", title: "T100 SO2 Check", site: "shSite", date: "shDate", csv: t100CsvRows },
         t400: { div: "t400Form", key: "aqForm-t400", title: "T400 O3 Check", site: "ohSite", date: "ohDate" }
       };
       // The form picked in the dropdown
@@ -1153,6 +1154,140 @@
         window.print();
         document.title = oldTitle;
       }
+    // ---------- Save as CSV (laid out like the eSIMS report export) ----------
+
+    // The T100 readings in the order and wording of the eSIMS report: [id, eSIMS label]
+    var t100Csv = [
+      ["Conc", "Current SO2 Conc. (PPB)"],
+      ["Stabil", "Stabil (PPB) (<= 1.0)"],
+      ["Stabil2", "Stabil2 (PPB) (<= 1.0)"],
+      ["Press", "Samp Press (in Hg) (+/- 2 inches Ambient)"],
+      ["Flow", "Sample Flow (CC) (585 - 715)"],
+      ["PmtSig", "PMT Signal (mV) (0 - 5000)"],
+      ["NormPmt", "Norm PMT (mV) (-20 - 150)"],
+      ["UvLamp", "UV Lamp (mV) (1000 - 4900)"],
+      ["UvStb", "UV STB (mV)"],
+      ["LampRatio", "Lamp Ratio (mV) (30% - 120%)"],
+      ["StrLgt", "Str. LGT (PPB) (<= 100 PPB with Zero Air)"],
+      ["DarkPmt", "Dark PMT (mV) (-50 - 200)"],
+      ["DarkLamp", "Dark Lamp (mV) (-50 - 200)"],
+      ["Slope", "Slope (0.7 - 1.3)"],
+      ["Offset", "Offset (mV) (-250 - 250)"],
+      ["Hvps", "HVPS (V) (400 - 900)"],
+      ["RcellT", "RCell Temp (°C) (49 - 51)"],
+      ["BoxT", "Box Temp (°C) (Ambient +/- 5)"],
+      ["PmtT", "PMT Temp (°C) (5 - 9 (Stable))"]
+    ];
+
+    // A box's value for the CSV: what was typed or worked out, or "No Data" if blank
+    function csvValue(id) {
+      var box = document.getElementById(id);
+      var text = (box.tagName == "SPAN") ? box.textContent : box.value;
+      return (text == "") ? "No Data" : text;
+    }
+
+    // A date box (2026-12-23T07:10) in the eSIMS style (12/23/2026 7:10)
+    function csvDate(id) {
+      var v = document.getElementById(id).value;
+      if (v == "") {
+        return "";
+      }
+      var d = v.split("T")[0].split("-");
+      var t = v.split("T")[1].split(":");
+      return parseInt(d[1]) + "/" + parseInt(d[2]) + "/" + d[0] + " " + parseInt(t[0]) + ":" + t[1];
+    }
+
+    // The T100 rows, top to bottom, the way the eSIMS report lists them.
+    // Fields this form doesn't collect are left empty for eSIMS to fill in.
+    function t100CsvRows() {
+      var rows = [
+        ["Report Parameters", "Values"],
+        ["Agency", ""],
+        ["Report", "A6 - SO2T100QAQC"],
+        ["Further Action Required", ""],
+        ["User", ""],
+        ["Name", document.getElementById("shTech").value],
+        ["Email", ""],
+        ["Task", ""],
+        ["Task", ""],
+        ["Event Date Time", csvDate("shDate")],
+        ["Last Update", ""],
+        ["Site", ""],
+        ["Region", ""],
+        ["Name", document.getElementById("shSite").value],
+        ["AQS", ""],
+        ["Code", ""],
+        ["Address", ""],
+        ["County", ""],
+        ["Lat/Lon", ""],
+        ["Inventory", ""],
+        ["Name", "SO2"],
+        ["Manufacturer", "Teledyne-API"],
+        ["Model", "T100"],
+        ["Serial Number", ""],
+        ["Inventory Number", document.getElementById("shInv").value],
+        ["Date Manufactured", ""],
+        ["Date Certified", ""],
+        ["Calibrator Reference", document.getElementById("sDevCal").value || "N/A"],
+        ["Zero Air Reference", document.getElementById("sDevZero").value || "N/A"],
+        ["Gas Cylinder", document.getElementById("sDevGas").value || "N/A"]
+      ];
+      for (var i = 0; i < t100Csv.length; i++) {
+        rows.push([t100Csv[i][1], csvValue("sf" + t100Csv[i][0])]);
+      }
+      rows.push(["Change or Replace Particulate Filter (monthly or as needed)", document.getElementById("sFilter").checked ? "yes" : "no"]);
+      rows.push(["Actual Zero Check", csvValue("sZeroAct")]);
+      rows.push(["Actual Span Check", csvValue("sSpanAct")]);
+      rows.push(["Actual Precision Check", csvValue("sPrecAct")]);
+      rows.push(["Reference Zero Check", csvValue("sZeroRef")]);
+      rows.push(["Reference Span Check", csvValue("sSpanRef")]);
+      rows.push(["Reference Precision Check", csvValue("sPrecRef")]);
+      rows.push(["Zero Check Diff", csvValue("sZeroRaw")]);
+      rows.push(["Precision Check Diff Raw", csvValue("sPrecRaw")]);
+      rows.push(["Span Check Diff", csvValue("sSpanPct")]);
+      rows.push(["Precision Check Diff Percent", csvValue("sPrecPct")]);
+      rows.push(["Zero Check Calibrated Value", csvValue("sZeroCal")]);
+      rows.push(["Span Check Calibrated Value", csvValue("sSpanCal")]);
+      rows.push(["Precision Check Calibrated Value", csvValue("sPrecCal")]);
+      for (var i = 0; i < t100Csv.length; i++) {
+        rows.push([t100Csv[i][1], csvValue("sl" + t100Csv[i][0])]);
+      }
+      rows.push(["Comments", csvValue("sComments")]);
+      return rows;
+    }
+
+    // Put quotes around a value that has a comma, a quote or a line break in it
+    function csvCell(text) {
+      text = String(text);
+      if (text.indexOf(",") >= 0 || text.indexOf('"') >= 0 || text.indexOf("\n") >= 0) {
+        return '"' + text.replace(/"/g, '""') + '"';
+      }
+      return text;
+    }
+
+    // Save as CSV: build the picked form's rows and download them as a file
+    function saveCsv() {
+      var f = current();
+      if (f.csv == null) {
+        document.getElementById("saveNote").textContent = "Save as CSV is only set up for the T100 so far.";
+        return;
+      }
+      var rows = f.csv();
+      var lines = [];
+      for (var i = 0; i < rows.length; i++) {
+        lines.push(csvCell(rows[i][0]) + "," + csvCell(rows[i][1]));
+      }
+      var text = "\uFEFF" + lines.join("\r\n") + "\r\n";
+      var site = document.getElementById(f.site).value || "Site";
+      var date = document.getElementById(f.date).value.slice(0, 10) || "date";
+      var link = document.createElement("a");
+      link.href = URL.createObjectURL(new Blob([text], { type: "text/csv" }));
+      link.download = f.title + " - " + site + " - " + date + ".csv";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      document.getElementById("saveNote").textContent = "Saved " + link.download;
+    }
       //Set up the page
       buildStatus("asFound", "af", "Data Stop");
       buildStatus("asLeft", "al", "Data Start");
