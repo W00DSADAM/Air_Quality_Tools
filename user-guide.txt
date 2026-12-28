@@ -1695,22 +1695,6 @@ Met QA/QC report [eSIMS]            boxes filled        boxes filled
 Upload T400 CSV on a blank A4       Green pop-up;       Green pop-up;       PASS
 report [eSIMS]                      boxes filled        boxes filled
 
-2d. BAM clock rows. Replace lines 1352-1355 (the three "Clock" rows: four lines,
-ending with "midnight]") with:
------
-Clock 10:02:30 vs 10:00:00          2.5 Minutes         2.5 Minutes         PASS
-Clock 09:54:00 vs 10:00:00          6 Minutes (red)     6 Minutes (red)     PASS
-Clock 00:02:00 vs 23:59:00 [Across  3 Minutes           3 Minutes           PASS
-midnight]
-Clock 11:47:48 vs 11:47:49 [eSIMS   1 Seconds           1 Seconds           PASS
-test]
-Clock 11:47:48 vs 11:49:10 [eSIMS   1.37 Minutes        1.37 Minutes        PASS
-test]
-Clock 11:47:48 vs 11:48:48 [eSIMS   1 Minutes           1 Minutes           PASS
-test]
-Clock 11:47:48 vs 11:52:30 [eSIMS   4.7 Minutes         4.7 Minutes         PASS
-test]
-
 ==============================================================================
 8. LIMITS
 ==============================================================================
