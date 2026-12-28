@@ -1187,7 +1187,7 @@
 
     // The T100 rows, in the same order as eSIMS's SO2T100QAQC offline template
     function t100CsvRows() {
-      var rows = [["Input", "Type", "ID", "Value", "Notes"]];
+      var rows = [["Input", "Type", "Report Parameters", "Values", "Notes"]];
       for (var i = 0; i < t100Csv.length; i++) {
         var r = t100Csv[i];
         // eSIMS's template writes this one as just "PMT Signal"
@@ -1237,7 +1237,7 @@
         }
         lines.push(cells.join(","));
       }
-      var text = lines.join("\r\n") + "\r\n";
+      var text = lines.join("\r\n");
       var site = document.getElementById(f.site).value || "Site";
       var date = document.getElementById(f.date).value.slice(0, 10) || "date";
       var link = document.createElement("a");
