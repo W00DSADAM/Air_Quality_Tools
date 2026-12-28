@@ -1,5 +1,5 @@
 AIR QUALITY TOOLS - USER GUIDE
-Version 1.7 - December 21, 2026
+Version 1.8 - December 28, 2026
 Site: https://w00dsadam.github.io/Air_Quality_Tools/
 Maintained by: Adam Woods
 
@@ -13,7 +13,7 @@ Claude (Anthropic) using prompts that asked it to write and revise the HTML,
 CSS and JavaScript for each tool from EPA regulations (40 CFR Parts 50 and
 58), AirNow's public calculators and the eSIMS form layouts; to design the
 test cases; and to draft this documentation. All calculations were checked by
-305 documented test cases, and all code and information has been reviewed and
+390 documented test cases, and all code and information has been reviewed and
 edited for accuracy by Adam Woods.
 
 ==============================================================================
@@ -70,8 +70,8 @@ actual flow
 Work out NO, NO2, converter efficiency or the reaction    GPT
 chamber check for a gas phase titration
 
-Fill in a BAM-1020 monthly check offline and save it      Forms
-as a PDF
+Fill in a BAM-1020, T100, T400 or met tower check         Forms
+offline and save it as a PDF or a CSV for eSIMS
 
 See live monitor readings across Idaho                    Map (Idaho DEQ)
 
@@ -475,21 +475,24 @@ For each new release (site maintainer)
 4d. FIELD CHECK FORMS (FORMS.HTML)
 ==============================================================================
 
-An offline copy of the BAM-1020 monthly check, laid out like the eSIMS form.
-Fill it in at the site, save a PDF, and enter it into eSIMS later. Using it
-is optional. The Teledyne T100, T400 and met tower forms are planned.
+Offline copies of four eSIMS checks, each laid out like its eSIMS form: the
+BAM-1020 monthly check, the Teledyne T100 (SO2) and T400 (O3) checks, and the
+met tower check. Fill one in at the site, then save a PDF, or a CSV to upload
+into eSIMS (see Save as CSV below). Using them is optional.
 
 How to use it
 -------------
 
-  1. Open Forms. Fill in the header: date and time, site, inventory (serial
-     number), technician, and reference standard device and S/N.
+  1. Open Forms and pick the check from the list. Fill in the header: date
+     and time, site, inventory (serial number), technician, and reference
+     standard device and S/N.
   2. Work down the form. Calculated boxes fill in as you type, and values
      outside the tolerance in each heading turn red.
   3. Save as PDF opens the print dialog. Choose Save as PDF as the printer.
-     The PDF is named from the site and date, and leaves out the menu,
+     The PDF is named from the form, site and date, and leaves out the menu,
      buttons and notes.
-  4. Start a new form clears the form after asking. Save the PDF first.
+   4. Start a new form clears only the form on screen, after asking. Save the
+     PDF first.
 
 Saving
 ------
@@ -497,10 +500,11 @@ Saving
 The form saves on the device as you type ("Saved on this device at ...").
 Closing the app, losing signal or restarting the phone does not lose it;
 reopening the page restores it. The saved copy is only on that device, in
-that browser, until the PDF is saved. One BAM form is kept at a time.
+that browser, until the PDF is saved. Each form is saved separately, so
+switching forms keeps all four, and the page reopens on the last form used.
 
-Calculations (matched to the eSIMS form)
-----------------------------------------
+BAM-1020 calculations (matched to the eSIMS form)
+-------------------------------------------------
 
   - Temperature and pressure Diff = size of (BAM - Ref), no sign, 2 decimals.
   - Flow % Diff = (Ref - BAM) / Ref x 100. A minus means the BAM reads high.
@@ -508,14 +512,17 @@ Calculations (matched to the eSIMS form)
   - Design Value % Diff = (Ref - 16.7) / 16.7 x 100.
   - Both flow results are cut off (not rounded) at 2 decimals, like eSIMS:
     16.7 vs 16.88 gives 1.06, not 1.07.
-  - Clock difference = sampler - reference, in minutes, and handles
-    midnight (23:59 vs 00:02 is +3 min).
+  - Clock difference is the size of the gap with no sign, the way eSIMS shows
+    it: under a minute in whole seconds (1 Seconds), otherwise minutes
+    rounded to 2 decimals (1.37 Minutes). eSIMS always uses the plural.
+    It handles midnight (23:59 vs 00:02 is 3 Minutes).
   - Datalogger Diff = size of (BAM - datalogger), 2 decimals.
 
-These were checked against values typed into eSIMS (December 21, 2026).
+These were checked against values typed into eSIMS (December 21 through December 28, 2026).
 
-Tolerances (shown red when not met)
------------------------------------
+BAM-1020 tolerances (shown red when not met)
+--------------------------------------------
+
 
   Temperature Diff          under 2.1 C
   Pressure Diff             under 10.1 mmHg
@@ -525,6 +532,112 @@ Tolerances (shown red when not met)
   Enclosure temperature     0 to 50 C (Pass / Fail)
   Clock difference          within 5 minutes
   Datalogger Diff           within 1 ug/m3
+
+Teledyne T100 (SO2) calculations
+--------------------------------
+
+  - Differences keep their sign and are rounded to 2 decimals.
+  - Zero raw difference = Actual - Reference.
+  - Span and precision percent difference = (Actual - Reference) / Reference
+    x 100.
+  - Precision raw difference = Reference - Actual. This is the opposite sign
+    to the zero check, as eSIMS shows it: 82.0 vs 80.0 gives -2.00 raw and
+    2.50 percent.
+  - Each box turns red at its own limit. The line under the table says
+    whether precision passed: it passes if either the raw or the percent
+    difference is within its limit.
+  - As Found and As Left readings with a fixed range turn red outside it.
+    Readings tied to ambient (Samp Press, Box Temp) and UV STB are not
+    flagged.
+
+  Zero                      within 5.1 ppb
+  Span                      within 10.1%
+  Precision                 within 1.5 ppb or 10.1%
+
+Teledyne T400 (O3) calculations
+-------------------------------
+
+  - Differences keep their sign and are cut off (not rounded) at 2 decimals,
+    like the BAM flow checks: 141.8 vs 139.9 gives -1.35, not -1.36.
+  - Zero and precision raw difference = T400 - Reference.
+  - Span and precision percent difference = (Reference - T400) / Reference
+    x 100. A minus means the T400 reads high.
+  - Clock differences are whole minutes between the reference time and the
+    monitor or Ultimate time ("3 Minutes").
+  - The precision line and reading ranges work as on the T100. Pres (tied to
+    ambient) and Stabil (no range on the form) are not flagged.
+
+  Zero                      within 5.1 ppb
+  Span                      within 7.1%
+  Precision                 within 1.5 ppb or 7.1%
+  Clock                     within 5 minutes
+
+Met tower calculations
+----------------------
+
+  - Differences are the size of the difference, with no sign, rounded to 2
+    decimals.
+  - Temperature: each bath's difference, then the mean of the three. Delta
+    temp = 10 m sensor vs 2 m sensor in each bath.
+  - Dew point is worked out from RH and temperature with the Magnus formula
+    (NOAA constants 17.625 and 243.04) and rounded to 2 decimals. Below 40%
+    RH the RH difference is checked; at 40% and above, the dew point
+    difference.
+  - Rain gauge % = difference in mL per tip / reference mL per tip x 100.
+  - Solar Diff % = Diff / 3000 W/m2 x 100. The average uses the unrounded
+    percents.
+  - Wind speed audit m/s = RPM x 0.00512. Diff % = Diff / audit x 100.
+  - Wind direction orientation is the angle between the two readings, so 358
+    and 3 are 5 degrees apart.
+  - Wind direction linearity: error = output - setting, keeping its sign.
+    The average error is rounded to 2 decimals first, then subtracted to give
+    the normalized output and error, as on the eSIMS form.
+  - Torque boxes turn red when over the limit. Results exactly at a limit
+    pass.
+
+  Datalogger clock          within 15 minutes
+  WD orientation            within 5 degrees
+  Barometric pressure       within 7.5 mmHg (N-Core within 2.25 mmHg)
+  Temperature mean          within 0.5 C
+  Delta temp                within 0.1 C
+  RH                        within 7% below 40% RH
+  Dew point                 within 1.5 C at 40% RH and above
+  Torque                    WD 11.0 g-cm or less, WS 1.0 g-cm or less
+  Rain gauge                within 10%
+  Solar                     within 5% of full scale
+  Wind speed                0.25 m/s below 5 m/s; 5% (and under 2.5 m/s)
+                            at 5 m/s and above
+  WD linearity              largest normalized error within 3 degrees
+
+These were checked against values typed into eSIMS and a completed met tower
+form (December 22, 2026).
+
+Save as CSV (upload to eSIMS)
+-----------------------------
+
+Save as CSV writes the form as an eSIMS offline template, ready for eSIMS's
+Upload an Offline Form box. Each value sits next to the eSIMS field ID it
+belongs to, in the same order as the template on the instrument's Device
+Details page (SO2T100QAQC, BAM1020QAQC, Met QA/QC and O3T400QAQC).
+
+  1. Fill in the form and tap Save as CSV. The file is named from the form,
+     site and date.
+  2. In eSIMS, open a new, blank report for the matching site and
+     instrument. Uploading onto an existing event only attaches the file.
+  3. Under Upload an Offline Form, choose the file and click Upload Form
+     File. A green pop-up means it worked. Check the boxes, then Save.
+
+  - The first line is Input,Type,Report Parameters,Values,Notes. eSIMS's
+    upload code (handleCSV) looks for "Report Parameters" and "Values".
+    A template with "ID" and "Value" stops it with "Cannot read properties
+    of undefined (reading 'replace')" and nothing fills in.
+  - There is no blank line at the end. A blank last line (Excel adds one
+    when it saves a CSV) stops eSIMS after it fills the boxes, before the
+    green pop-up.
+  - Checkboxes are Y or N. The templates have no calculated boxes; eSIMS
+    works those out after the upload.
+  - Header boxes (site, date, technician, devices, Model / Serial) are not
+    in the templates; eSIMS takes them from the report.
 
 Messages
 --------
@@ -612,6 +725,19 @@ K. Do a BAM-1020 monthly check without a signal
    3. Tap Save as PDF, then enter the PDF into eSIMS back at the office.
    4. Tap Start a new form before the next site.
    
+L. Do a T100, T400 or met tower check without a signal
+   1. As in K, open the app online once before leaving.
+   2. At the site, open Forms and pick the check from the list. Each form
+      keeps its own saved copy, so a BAM check started earlier is not lost.
+   3. Tap Save as PDF, then enter it into eSIMS back at the office.
+
+M. Send a check to eSIMS without retyping it
+   1. Fill in the form at the site and tap Save as CSV.
+   2. Back at the office, open a new, blank report for that site and
+      instrument in eSIMS and upload the CSV under Upload an Offline Form.
+   3. Check the boxes, then Save.
+
+   
 ==============================================================================
 6. HOW THE TOOLS WERE TESTED
 ==============================================================================
@@ -635,11 +761,13 @@ EPA rules and the unit definitions, not taken from the tools themselves.
   - GPT: each calculator with worked values checked by hand against the
     Appendix F equations, pass and fail cases for both chamber limits, and
     impossible inputs.
-   - Field Check Forms: the eSIMS examples (temperature, pressure and three
-    flow verifications typed into eSIMS), every tolerance at and past its
-    limit, the clock check across midnight, autosave, restore after a
-    reload, Start a new form (Cancel and OK), filling in the form with the
-    connection off, and the print layout.  
+  - Field Check Forms: the eSIMS examples (BAM-1020 temperature, pressure,
+    flow and clock, and T100, T400 and met tower values typed into eSIMS), a
+    completed met tower form, every tolerance at and past its limit, clock
+    checks across midnight, out-of-range readings, switching forms, autosave
+    and restore for each form, Start a new form (Cancel and OK), filling in
+    the forms with the connection off, phone width, the print layout, and
+    each form's CSV against its eSIMS offline template and eSIMS's upload.
   - AQI to Concentration: the bottom and top of each table, where tables
     start and stop being used, gray (skipped AQI) badges, the cases where
     AirNow's number would give the wrong AQI, the category display, and bad
@@ -659,13 +787,15 @@ NowCast                13        13
 Units                  92        92
 AQI to Concentration   42        42
 GPT                    15        15
-Field Check Forms      33        33
-Total                  305       305
+Field Check Forms      118        118
+Total                  390       390
 
 Test dates: November 25, 2026; AQI to Concentration December 8, 2026; CO
 and NO2 December 9, 2026; standard flow, difference / percent difference
-and GPT December 17, 2026; Field Check Forms December 21, 2026. To re-test
-by hand, type any input below into the live page and compare.
+and GPT December 17, 2026; Field Check Forms December 21, 2026 (BAM-1020)
+and December 22 and 28, 2026 (T100, T400, met tower, BAM clock and Save as
+CSV). To re-test by hand, type any input below into the live page and
+compare.
 
 Comparison with AirNow's AQI to Concentration calculator (December 8, 2026):
 22 AQI values (0, 1, 25, 50, 51, 75, 100, 101, 125, 150, 151, 175, 200, 201,
@@ -1312,6 +1442,7 @@ Chamber 50 ppm, 0 + 0 sccm, 200     The flows must add  The flows must add  PASS
 cm3 [No flow]                       up to more than 0   up to more than 0
 Chamber, volume box cleared         (blank)             (blank)             PASS
 [Results clear]
+
 Field Check Forms (BAM-1020)
 ----------------------------
 
@@ -1370,6 +1501,208 @@ Open and fill offline, reload [No   Page opens; box     Page opens; box     PASS
 connection]                         restored            restored
 Save as PDF layout [Print]          Menu, buttons and   Menu, buttons and   PASS
                                     Notes hidden        Notes hidden
+Field Check Forms (Met Tower)
+-----------------------------
+
+Values listed as a | b are in the order of the boxes named in the input. Old
+form = a completed eSIMS met tower form; Screenshot = values typed into eSIMS.
+
+Input                               Expected            Actual              Result
+----------------------------------  ------------------  ------------------  ------
+Clock 10:03 vs 10:05 [eSIMS test]   2 Minutes           2 Minutes           PASS
+Clock 10:00 vs 10:16 [Over 15 min]  16 Minutes (red)    16 Minutes (red)    PASS
+Orientation 359 vs 360 [Old form]   1.00                1.00                PASS
+Orientation 358 vs 3 [Across        5.00                5.00                PASS
+north]
+Orientation 10 vs 16 [Over 5]       6.00 (red)          6.00 (red)          PASS
+Baro 646.43 vs 646.4 [Old form]     0.03                0.03                PASS
+Baro N-Core 646.4 vs 648.7 [Over    2.30 (red)          2.30 (red)          PASS
+2.25]
+2 m temp, cold/amb/hot and mean     0.31 | 0.10 | 0.50  0.31 | 0.10 | 0.50  PASS
+[Old form]                          | 0.30              | 0.30
+10 m temp, cold/amb/hot and mean    0.05 | 0.10 | 0.00  0.05 | 0.10 | 0.00  PASS
+[Old form]                          | 0.05              | 0.05
+Delta temp, cold/amb/hot [Old       0.26 (red) | 0.20   0.26 (red) | 0.20   PASS
+form]                               (red) | 0.50 (red)  (red) | 0.50 (red)
+RH 48.3 vs 48.5 at 18.5 C, RH diff  0.20 | 7.37 | 7.43  0.20 | 7.37 | 7.43  PASS
+and dew points [Old form]           | 0.06              | 0.06
+RH 30 vs 38 [Below 40%, RH          8.00 (red)          8.00 (red)          PASS
+checked]
+RH 45 vs 53 [40% and above, dew     8.00                8.00                PASS
+point checked]
+Torque WD 5 and 12 [Screenshot]     5 | 12 (red)        5 | 12 (red)        PASS
+Torque WS 0.8 and 1.1               0.8 | 1.1 (red)     0.8 | 1.1 (red)     PASS
+Rain gauge 212 tips/860 mL vs       0.72                0.72                PASS
+210/858 [Screenshot]
+Solar 421.4 vs 426.6 [Old form]     5.20 | 0.17         5.20 | 0.17         PASS
+Solar, six rows, average % [Old     0.16                0.16                PASS
+form]
+Solar 985 vs 1000 [Screenshot]      15.00 | 0.50        15.00 | 0.50        PASS
+Wind speed 200 RPM (1.024), output  0.00 | 0.10         0.00 | 0.10         PASS
+1.025 [Screenshot]
+Wind speed 300 RPM (1.536), output  0.10 | 6.51         0.10 | 6.51         PASS
+1.636 [Screenshot]
+Wind speed 600 RPM (3.072), output  0.33 (red) | 10.68  0.33 (red) | 10.68  PASS
+3.40 [Over 0.25 m/s]                (red)               (red)
+Wind speed 1600 RPM (8.192),        0.31 | 3.76         0.31 | 3.76         PASS
+output 8.50 [Under 5%]
+Wind speed 3000 RPM (15.36),        0.84 (red) | 5.47   0.84 (red) | 5.47   PASS
+output 16.20 [Over 5%]              (red)               (red)
+WD linearity, 12 outputs, average   1.68 | 1.22         1.68 | 1.22         PASS
+and largest [Old form]
+WD linearity, setting 20 [Old       2.50 | 20.82 |      2.50 | 20.82 |      PASS
+form]                               0.82                0.82
+WD linearity, setting 310 [Old      0.50 | 308.82 |     0.50 | 308.82 |     PASS
+form]                               -1.18               -1.18
+WD linearity, every output 1 high   1.00 | 1.00 | 0.00  1.00 | 1.00 | 0.00  PASS
+[Screenshot]
+WD linearity, setting 200 at 205    1.33 | 3.67 (red)   1.33 | 3.67 (red)   PASS
+[Over 3]
+Wind speed output cleared           (blank)             (blank)             PASS
+
+Field Check Forms (Teledyne T100)
+---------------------------------
+
+Precision results: raw | percent; then the precision line.
+
+Input                               Expected            Actual              Result
+----------------------------------  ------------------  ------------------  ------
+Zero -0.109 vs 0 [eSIMS test]       -0.11               -0.11               PASS
+Span 366.115 vs 400.6 [eSIMS test]  -8.61               -8.61               PASS
+Precision 64.812 vs 75.6 [eSIMS     10.79 (red) |       10.79 (red) |       PASS
+test]                               -14.27 (red);       -14.27 (red);
+                                    failed              failed
+Precision 82.0 vs 80.0 [eSIMS       -2.00 (red) |       -2.00 (red) |       PASS
+test]                               2.50; passed        2.50; passed
+                                    (percent)           (percent)
+Precision 9.2 vs 10.0               0.80 | -8.00;       0.80 | -8.00;       PASS
+                                    passed (raw)        passed (raw)
+Zero 5.2 vs 0 [Over 5.1]            5.20 (red)          5.20 (red)          PASS
+Span 440 vs 400                     10.00               10.00               PASS
+Span 441 vs 400 [Over 10.1%]        10.25 (red)         10.25 (red)         PASS
+As Found, 17 readings [eSIMS test]  None red            None red            PASS
+Flow 720, RCell 51.5, Stabil 1.2    720 (red) | 51.5    720 (red) | 51.5    PASS
+[Out of range]                      (red) | 1.2 (red)   (red) | 1.2 (red)
+Box Temp 45 [Ambient, not flagged]  45                  45                  PASS
+As Found and As Left boxes          19 | 19             19 | 19             PASS
+
+Field Check Forms (Teledyne T400)
+---------------------------------
+
+Precision results: raw | percent; then the precision line.
+
+Input                               Expected            Actual              Result
+----------------------------------  ------------------  ------------------  ------
+Zero -3.2 vs 0 [eSIMS test]         -3.20               -3.20               PASS
+Span 141.8 vs 139.9 [eSIMS test]    -1.35               -1.35               PASS
+Precision 51.0 vs 50.1 [eSIMS       0.90 | -1.79;       0.90 | -1.79;       PASS
+test]                               passed (raw)        passed (raw)
+Span 150 vs 139.9 [Over 7.1%]       -7.21 (red)         -7.21 (red)         PASS
+Zero 5.1 vs 0 [At the limit]        5.10 (red)          5.10 (red)          PASS
+Clock 09:46 vs 09:49 [eSIMS test]   3 Minutes           3 Minutes           PASS
+Clock 09:46 vs Ultimate 09:52       6 Minutes (red)     6 Minutes (red)     PASS
+[Over 5]
+As Found, 11 readings [eSIMS test]  None red            None red            PASS
+Photo Temp 59.5, Offset -5.1 [Out   59.5 (red) | -5.1   59.5 (red) | -5.1   PASS
+of range]                           (red)               (red)
+
+Field Check Forms (all forms)
+-----------------------------
+
+Input                               Expected            Actual              Result
+----------------------------------  ------------------  ------------------  ------
+Pick each form in the list          Only that form      Only that form      PASS
+[Switching]                         shown               shown
+Reload the page [Restore]           All four restored;  All four restored;  PASS
+                                    T400 reopened       T400 reopened
+Start a new form on T400, Cancel    Nothing cleared     Nothing cleared     PASS
+Start a new form on T400, OK        Only T400 cleared   Only T400 cleared   PASS
+Save as PDF layout [Print]          Only the picked     Only the picked     PASS
+                                    form; menu,         form; menu,
+                                    buttons and Notes   buttons and Notes
+                                    hidden              hidden
+Each form at phone width (390 px)   Nothing past the    Nothing past the    PASS
+                                    screen edge         screen edge
+Open offline and fill in [No        Page opens; forms   Page opens; forms   PASS
+connection]                         restored; results   restored; results
+                                    work                work
+
+Field Check Forms (Save as CSV)
+-------------------------------
+
+Each CSV was compared with the eSIMS offline template from the instrument's
+Device Details page and read with the same steps as eSIMS's upload code
+(handleCSV in logFormHelper.js). The last three rows are uploads done in
+eSIMS, without saving.
+
+Input                               Expected            Actual              Result
+----------------------------------  ------------------  ------------------  ------
+T100 CSV, blank form [eSIMS         Same 49 rows as     Same 49 rows as     PASS
+template]                           SO2T100QAQC         SO2T100QAQC
+T100 CSV, every box filled          Each value under    Each value under    PASS
+                                    its own ID          its own ID
+BAM CSV, blank form [eSIMS          Same 94 rows as     Same 94 rows as     PASS
+template]                           BAM1020QAQC         BAM1020QAQC
+BAM CSV, every box filled           Each value under    Each value under    PASS
+                                    its own ID          its own ID
+Met tower CSV, blank form [eSIMS    Same 70 rows as     Same 70 rows as     PASS
+template]                           Met QA/QC           Met QA/QC
+Met tower CSV, every box filled     Each value under    Each value under    PASS
+                                    its own ID          its own ID
+T400 CSV, blank form [eSIMS         Same 36 rows as     Same 36 rows as     PASS
+template]                           O3T400QAQC          O3T400QAQC
+T400 CSV, every box filled          Each value under    Each value under    PASS
+                                    its own ID          its own ID
+T100 CSV, Sample Flow As Found      SampleFlowAsFound   SampleFlowAsFound   PASS
+641, Slope As Left 1.004            641 | SlopeAsLeft   641 | SlopeAsLeft
+                                    1.004               1.004
+T100 CSV, filter ticked, then       Y | N               Y | N               PASS
+unticked
+Comment with a comma and quotes     Kept whole in one   Kept whole in one   PASS
+                                    cell                cell
+BAM CSV, eSIMS fields not on our    6 rows left empty   6 rows left empty   PASS
+form
+BAM CSV, Flow Cal 1 Adjusted and    Y | Y               Y | Y               PASS
+Run Self Test ticked
+Met tower CSV, torque WD 8 / 9, WS  8 | 9 | 0.8 | 0.9   8 | 9 | 0.8 | 0.9   PASS
+0.8 / 0.9 [eSIMS test]
+Met tower CSV, first and last wind  1.025 | 16.2 | 21   1.025 | 16.2 | 21   PASS
+speed and direction rows            | 341               | 341
+Any CSV, first line                 Input,Type,Report   Input,Type,Report   PASS
+                                    Parameters,Values,  Parameters,Values,
+                                    Notes               Notes
+Any CSV, end of file                No blank line at    No blank line at    PASS
+                                    the end             the end
+All four CSVs read with eSIMS's     Read with no error  Read with no error  PASS
+own steps [handleCSV]
+T100 CSV file name                  T100 SO2 Check -    T100 SO2 Check -    PASS
+                                    Test Site -         Test Site -
+                                    2026-12-28.csv      2026-12-28.csv
+Save as CSV with no connection      File downloads      File downloads      PASS
+Upload T100 CSV on a blank A6       Green pop-up;       Green pop-up;       PASS
+report [eSIMS, #158]                boxes filled        boxes filled
+Upload met tower CSV on a blank     Green pop-up;       Green pop-up;       PASS
+Met QA/QC report [eSIMS]            boxes filled        boxes filled
+Upload T400 CSV on a blank A4       Green pop-up;       Green pop-up;       PASS
+report [eSIMS]                      boxes filled        boxes filled
+-----
+
+2d. BAM clock rows. Replace lines 1352-1355 (the three "Clock" rows: four lines,
+ending with "midnight]") with:
+-----
+Clock 10:02:30 vs 10:00:00          2.5 Minutes         2.5 Minutes         PASS
+Clock 09:54:00 vs 10:00:00          6 Minutes (red)     6 Minutes (red)     PASS
+Clock 00:02:00 vs 23:59:00 [Across  3 Minutes           3 Minutes           PASS
+midnight]
+Clock 11:47:48 vs 11:47:49 [eSIMS   1 Seconds           1 Seconds           PASS
+test]
+Clock 11:47:48 vs 11:49:10 [eSIMS   1.37 Minutes        1.37 Minutes        PASS
+test]
+Clock 11:47:48 vs 11:48:48 [eSIMS   1 Minutes           1 Minutes           PASS
+test]
+Clock 11:47:48 vs 11:52:30 [eSIMS   4.7 Minutes         4.7 Minutes         PASS
+test]
+-----
 
 ==============================================================================
 8. LIMITS
@@ -1397,6 +1730,14 @@ Save as PDF layout [Print]          Menu, buttons and   Menu, buttons and   PASS
     and browser where it was typed. Save the PDF before starting a new form.
   - The forms are an offline worksheet. The record is still entered into
     eSIMS.
+  - Field Check Forms keeps one copy of each form, saved only on the device
+    and browser where it was typed. Save the PDF before starting a new form.
+  - The met tower dew point uses NOAA's constants (17.625 and 243.04), which
+    could not be confirmed from eSIMS. A dew point may differ by 0.01.
+  - Save as CSV depends on eSIMS's upload code reading "Report Parameters"
+    and "Values". If eSIMS changes its templates or upload code, Save as
+    CSV must change to match. Reported to eSIMS support December 28, 2026.
+
 
 ==============================================================================
 9. SOURCES
@@ -1459,4 +1800,12 @@ Dec 2026    Version 1.4. Added CO (8-hour) and NO2 (1-hour) to the AQI and
             a PDF. Calculations matched to the eSIMS form. 33 tests added
             (305 total). Added an AI usage disclosure to the guide, 
             overview and README.
+            Version 1.8. Field Check Forms: added the Teledyne T100 (SO2),
+            Teledyne T400 (O3) and met tower checks, and Save as CSV for
+            eSIMS's Upload an Offline Form. Each form saves separately.
+            The BAM clock difference now shows the way eSIMS does
+            (1 Seconds, 1.37 Minutes). Calculations matched to the eSIMS
+            forms and a completed met tower form. 85 tests added (390
+            total).
+
 
