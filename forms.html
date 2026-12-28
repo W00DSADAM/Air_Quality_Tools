@@ -645,21 +645,23 @@
       var p = text.split(":");
       return parseInt(p[0]) * 60 + parseInt(p[1]) + (p.length > 2 ? parseInt(p[2]) / 60 : 0);
     }
-    // Clock difference = sampler - reference, in minutes
-    function clockDiff(sampId, refId, outId) {
+    // BAM clock check, shown the way eSIMS shows it: no sign, always plural,
+    // Under a minute in whole seconds ("1 seconds"), otherwise minutes to 2 decimals ("1.37 minutes")
+    function bamClock(sampId, refId, outId) {
       var s = minutes(sampId);
       var r = minutes(refId);
       if (s == null || r == null) {
         show(outId, "", false);
         return;
       }
-      var d = s - r;
-      if (d > 720) { d = d - 1440; }    // across midnight
-      if (d < -720) { d = d + 1440; }
-      d = Math.round(d * 10) / 10;
-      show(outId, ((d > 0) ? "+" : "") + d + " min", Math.abs(d) > 5);
+      var sec = Math.round(Math.abs(s - r) * 60);
+      if (sec > 43200) { sec = 86400 - sec; }
+      if (sec < 60) {
+        show(outId, sec + " Seconds", false);
+      } else { 
+        show(outId, round2(sec / 60) + " Minutes", sec > 300);
+      }
     }
-
     // Work out every calculated box
     function calcAll() {
       sensorDiff("tempFoundBam", "tempFoundRef", "tempFoundDiff", 2.1);
@@ -676,8 +678,8 @@
       } else {
         show("enclOut", (t >= 0 && t <= 50) ? "Pass" : "Fail", t < 0 || t > 50);
       }
-      clockDiff("clkSampMon", "clkRefMon", "clkDiffMon", 5);
-      clockDiff("clkSampLog", "clkRefLog", "clkDiffLog", 5);
+      clockDiff("clkSampMon", "clkRefMon", "clkDiffMon");
+      clockDiff("clkSampLog", "clkRefLog", "clkDiffLog");
       calcMet();
       calcT100();
       calcT400();
