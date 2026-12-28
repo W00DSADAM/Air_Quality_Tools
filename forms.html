@@ -1211,13 +1211,13 @@
       rows.push(textRow("Comments", "Comments", "sComments"));
       return rows;
     }
-    // One row for any box: a ceckbox gives Y or N, a text box gives what was typed.
-    // boxId null means our form has not box for that eSIMS field, so it's left empty.
+    // One row for any box: a checkbox gives Y or N, a text box gives what was typed.
+    // boxId null means our form has no box for that eSIMS field, so it's left empty.
     function boxRow(input, type, esimsId, boxId) {
       var value = "";
       if (boxId != null) {
         var box = document.getElementById(boxId);
-        value = (type == "Checkbox") ? (box.checked ? "Y" : "N") " box.value;
+        value = (type == "Checkbox") ? (box.checked ? "Y" : "N") : box.value;
       }
       return [input, type, esimsId, value, (type == "Checkbox") ? "(Y/N)" : ""];
     }
@@ -1240,7 +1240,7 @@
     ];
     // The BAM rows between As Found and As Left: [eSIMS input, type, eSIMS ID, our box id]
     var bamMidCsv = [
-      "BAM Temperature Found", "Text", "BAMTempFound", "tempFoundBam"],
+      ["BAM Temperature Found", "Text", "BAMTempFound", "tempFoundBam"],
       ["Reference Temperature Found", "Text", "RefTempFound", "tempFoundRef"],
       ["BAM Temperature Left", "Text", "BAMTempLeft", "tempLeftBam"],
       ["Reference Temperature Left", "Text", "RefTempLeft", "tempLeftRef"],
@@ -1307,16 +1307,16 @@
     ];
 
     // The BAM rows, in the same order as eSIMS's BAM1020QAQC offline template
-      function bamCsvRows()
+      function bamCsvRows() {
       var rows = [["Input", "Type", "Report Parameters", "Values", "Notes"]];
       for (var i = 0; i < bamStatusCsv.length; i++) {
         var r = bamStatusCsv[i];
-        rows.push(boxRow(r[1] + " As Found", "Text", [r]2 + "AsFound", "af" + r[0]));
+        rows.push(boxRow(r[1] + " As Found", "Text", r[2] + "AsFound", "af" + r[0]));
       }
       rows.push(boxRow("Data Stop", "Text", "DataStop", "afData"));
       for (var i = 0; i < bamMidCsv.length; i++) {
         var m = bamMidCsv[i];
-        rows.push(boxRow(m[0], m[1]. m[2], m[3]));
+        rows.push(boxRow(m[0], m[1], m[2], m[3]));
       }
       for (var i = 0; i < bamStatusCsv.length; i++) {
         var r = bamStatusCsv[i];
