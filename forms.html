@@ -1065,7 +1065,7 @@
 }
   // The forms on this page: which part of the page, where it's saved, and its PDF name
       var forms = {
-        bam: { div: "bamForm", key: "aqForm-bam", title: "BAM Monthly Check", site: "hdrSite", date: "hdrDate" },
+        bam: { div: "bamForm", key: "aqForm-bam", title: "BAM Monthly Check", site: "hdrSite", date: "hdrDate", csv: bamCsvRows },
         met: {div: "metForm", key: "aqForm-met", title: "Met Tower Check", site: "mhSite", date: "mhDate" },
         t100: { div: "t100Form", key: "aqForm-t100", title: "T100 SO2 Check", site: "shSite", date: "shDate", csv: t100CsvRows },
         t400: { div: "t400Form", key: "aqForm-t400", title: "T400 O3 Check", site: "ohSite", date: "ohDate" }
@@ -1211,7 +1211,120 @@
       rows.push(textRow("Comments", "Comments", "sComments"));
       return rows;
     }
+    // One row for any box: a ceckbox gives Y or N, a text box gives what was typed.
+    // boxId null means our form has not box for that eSIMS field, so it's left empty.
+    function boxRow(input, type, esimsId, boxId) {
+      var value = "";
+      if (boxId != null) {
+        var box = document.getElementById(boxId);
+        value = (type == "Checkbox") ? (box.checked ? "Y" : "N") " box.value;
+      }
+      return [input, type, esimsId, value, (type == "Checkbox") ? "(Y/N)" : ""];
+    }
+    // BAM As Found / As Left boxes: [our id, eSIMS input name, start of the eSIMS ID]
+      var bamStatusCsv = [
+      ["Conc", "Last Concentration", "LastConcentration"],
+      ["Status", "Status", "Status"],
+      ["Alarm", "Alarm", "Alarm"],
+      ["Flow", "Flow", "Flow"],
+      ["Span", "Last Span", "LastSpan"],
+      ["AmbT", "Ambient Temperature", "AmbientTemperature"],
+      ["AmbP", "Ambient Pressure", "AmbientPressure"],
+      ["TapeP", "Tape Pressure", "TapePressure"],
+      ["FiltRh", "Filter RH", "FilterRH"],
+      ["FiltT", "Filter Temperature", "FilterTemperature"],
+      ["Heater", "Heater", "Heat"],
+      ["Tape", "Remaining Tape", "RemainingTape"],
+      ["FiltDesc", "Filter Sample Description", "FilterSampleDescription"],
+      ["Comments", "Comments", "Comments"]
+    ];
+    // The BAM rows between As Found and As Left: [eSIMS input, type, eSIMS ID, our box id]
+    var bamMidCsv = [
+      "BAM Temperature Found", "Text", "BAMTempFound", "tempFoundBam"],
+      ["Reference Temperature Found", "Text", "RefTempFound", "tempFoundRef"],
+      ["BAM Temperature Left", "Text", "BAMTempLeft", "tempLeftBam"],
+      ["Reference Temperature Left", "Text", "RefTempLeft", "tempLeftRef"],
+      ["BAM Pressure Found", "Text", "BAMPresFound", "presFoundBam"],
+      ["Reference Pressure Found", "Text", "RefPresFound", "presFoundRef"],
+      ["BAM Pressure Left", "Text", "BAMPresLeft", "presLeftBam"],
+      ["Reference Pressure Left", "Text", "RefPresLeft", "presLeftRef"],
+      ["Initial BAM Flow Verification", "Text", "InitialFlowVerBAM", "flowInitBam"],
+      ["Initial Reference Flow Verification", "Text", "InitialFlowVerRef", "flowInitRef"],
+      ["Flow Cal Set Pt 1", "Text", "FlowCalSetPt1", "cal1Set"],
+      ["Flow Cal BAM 1", "Text", "FlowCalBAM1", "cal1Bam"],
+      ["Flow Cal Reference 1", "Text", "FlowCalRef1", "cal1Ref"],
+      ["Flow Cal 1 Adjusted", "Checkbox", "FlowCalRef1Check", "cal1Adj"],
+      ["Calibrated Value Set Pt 1", "Text", "CalValSetPt1", "cal1Val"],
+      ["Flow Cal Set Pt 2", "Text", "FlowCalSetPt2", "cal2Set"],
+      ["Flow Cal BAM 2", "Text", "FlowCalBAM2", "cal2Bam"],
+      ["Flow Cal Reference 2", "Text", "FlowCalRef2", "cal2Ref"],
+      ["Flow Cal 2 Adjusted", "Checkbox", "FlowCalRef2Check", "cal2Adj"],
+      ["Calibrated Value Set Pt 2", "Text", "CalValSetPt2", "cal2Val"],
+      ["Flow Cal Set Pt 3", "Text", "FlowCalSetPt3", "cal3Set"],
+      ["Flow Cal BAM 3", "Text", "FlowCalBAM3", "cal3Bam"],
+      ["Flow Cal Reference 3", "Text", "FlowCalRef3", "cal3Ref"],
+      ["Flow Cal 3 Adjusted", "Checkbox", "FlowCalRef3Check", "cal3Adj"],
+      ["Calibrated Value Set Pt 3", "Text", "CalValSetPt3", "cal3Val"],
+      ["Final BAM Flow Verification", "Text", "FinalFlowVerBAM", "flowFinalBam"],
+      ["Final Reference Flow Verification", "Text", "FinalFlowVerRef", "flowFinalRef"],
+      ["Leak Check Found", "Text", "LeakCheckFound", "leakFound"],
+      ["Leak Check Left", "Text", "LeakCheckLeft", "leakLeft"],
+      ["Enclosure Temp", "Text", "EnclosureTemp", "enclTemp"],
+      ["Sampler Monitor Time", "Text", "SamplerMonitorTime", "clkSampMon"],
+      ["Sampler Data Logger Time", "Text", "SamplerDataLoggerTime", "clkSampLog"],
+      ["Reference Monitor Time", "Text", "ReferenceMonitorTime", "clkRefMon"],
+      ["Reference Data Logger Time", "Text", "ReferenceDataLoggerTime", "clkRefLog"],
+      ["Relative Humidity Found", "Text", "RelativeHumidityFound", null],
+      ["Relative Humidity Left", "Text", "RelativeHumidityLeft", null],
+      ["Check Error Log Complete", "Text", "CheckErrorLogComplete", null],
+      ["Check Error Log Errors", "Text", "CheckErrorLogError", null],
+      ["BAM To External Data Complete", "Text", "BAMToExternalDataComplete", null],
+      ["BAM To External Data Error", "Text", "BAMToExternalDataError", null],
+      ["Comments", "Text", "Comments", "midComments"],
+      ["Nozzle and Vane Cleaning", "Checkbox", "checkbox1", "mNozzle"],
+      ["Clean Capstan Shaft and Pinch Roller Tires", "Checkbox", "checkbox2", "mCapstan"],
+      ["Clean PM10 Inlet", "Checkbox", "checkbox3", "mPm10"],
+      ["Clean PM2.5 Cyclone", "Checkbox", "checkbox4", "mCyclone"],
+      ["Check Error Log", "Checkbox", "checkbox5", "mErrLog"],
+      ["Download Digital Data Log", "Checkbox", "checkbox6", "mDownload"],
+      ["Compare BAM-1020 Data to External Datalogger Data (if used)", "Checkbox", "checkbox7", "mCompare"],
+      ["Pump Muffler Unclogged", "Checkbox", "checkbox8", "mMuffler"],
+      ["Shelter Temperature (As per manufacturer)", "Text", "ShelterTemperature", "mShelterT"],
+      ["Heater (On/Off)", "Text", "heater", "mHeater"],
+      ["Check Tape Pressure", "Text", "tapePressure", "mTapeP"],
+      ["Particle Trap Clean", "Checkbox", "checkbox9", "mTrap"],
+      ["Drip Jar Empty", "Checkbox", "checkbox10", "mDrip"],
+      ["Bug Screen Clear", "Checkbox", "checkbox11", "mBug"],
+      ["Inspect Tape Reel tension", "Checkbox", "checkbox12", "mReel"],
+      ["Inspect integrity and cripness of particulate spots", "Checkbox", "checkbox13", "mSpots"],
+      ["Reference Membrane and Span Foil Check", "Checkbox", "checkbox14", "mFoil"],
+      ["Filter Tape Remaining", "Text", "tapeRemaining", "mTapeLeft"],
+      ["Clean Nozzle And Vane", "Checkbox", "CleanNozzleAndVane", "mNozzle2"],
+      ["Replace Tape", "Checkbox", "ReplaceTape", "mReplace"],
+      ["Run Self Test", "Checkbox", "RunSelfTest", "mSelfTest"],
+      ["Pump Vacuum Check As Found", "Text", "pumpVacuumFound", "pumpFound"],
+      ["Pump Vaccuum Check As Left", "Text", "pumpVacuumLeft", "pumpLeft"]
+    ];
 
+    // The BAM rows, in the same order as eSIMS's BAM1020QAQC offline template
+      function bamCsvRows()
+      var rows = [["Input", "Type", "Report Parameters", "Values", "Notes"]];
+      for (var i = 0; i < bamStatusCsv.length; i++) {
+        var r = bamStatusCsv[i];
+        rows.push(boxRow(r[1] + " As Found", "Text", [r]2 + "AsFound", "af" + r[0]));
+      }
+      rows.push(boxRow("Data Stop", "Text", "DataStop", "afData"));
+      for (var i = 0; i < bamMidCsv.length; i++) {
+        var m = bamMidCsv[i];
+        rows.push(boxRow(m[0], m[1]. m[2], m[3]));
+      }
+      for (var i = 0; i < bamStatusCsv.length; i++) {
+        var r = bamStatusCsv[i];
+        rows.push(boxRow(r[1] + " As Left", "Text", r[2] + "AsLeft", "al" + r[0]));
+      }
+      rows.push(boxRow("Data Start", "Text", "DataStart", "alData"));
+      return rows;
+      }
     // Put quotes around a value that has a comma, a quote or a line break in it
     function csvCell(text) {
       text = String(text);
@@ -1225,7 +1338,7 @@
     function saveCsv() {
       var f = current();
       if (f.csv == null) {
-        document.getElementById("saveNote").textContent = "Save as CSV is only set up for the T100 so far.";
+        document.getElementById("saveNote").textContent = "Save as CSV is only set up for the BAM-1020 and T100 so far.";
         return;
       }
       var rows = f.csv();
