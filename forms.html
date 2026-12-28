@@ -678,8 +678,8 @@
       } else {
         show("enclOut", (t >= 0 && t <= 50) ? "Pass" : "Fail", t < 0 || t > 50);
       }
-      clockDiff("clkSampMon", "clkRefMon", "bamClockMon");
-      clockDiff("clkSampLog", "clkRefLog", "bamClockLog");
+      bamClock("clkSampMon", "clkRefMon", "clkDiffMon");
+      bamClock("clkSampLog", "clkRefLog", "clkDiffLog");
       calcMet();
       calcT100();
       calcT400();
