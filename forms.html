@@ -1068,9 +1068,9 @@
   // The forms on this page: which part of the page, where it's saved, and its PDF name
       var forms = {
         bam: { div: "bamForm", key: "aqForm-bam", title: "BAM Monthly Check", site: "hdrSite", date: "hdrDate", csv: bamCsvRows },
-        met: {div: "metForm", key: "aqForm-met", title: "Met Tower Check", site: "mhSite", date: "mhDate" },
+        met: {div: "metForm", key: "aqForm-met", title: "Met Tower Check", site: "mhSite", date: "mhDate", csv: metCsvRows },
         t100: { div: "t100Form", key: "aqForm-t100", title: "T100 SO2 Check", site: "shSite", date: "shDate", csv: t100CsvRows },
-        t400: { div: "t400Form", key: "aqForm-t400", title: "T400 O3 Check", site: "ohSite", date: "ohDate" }
+        t400: { div: "t400Form", key: "aqForm-t400", title: "T400 O3 Check", site: "ohSite", date: "ohDate", csv: t400CscRows}
       };
       // The form picked in the dropdown
       function current() {
@@ -1327,6 +1327,107 @@
       rows.push(boxRow("Data Start", "Text", "DataStart", "alData"));
       return rows;
       }
+    // T400 readings: [our id, eSIMS input name, start of the eSIMS ID]
+      var t400Scv = [
+      ["Conc", "Current O3 Conc.", "CurrentO3Conc"],
+      ["Stabil", "Stabil", "Stabil"],
+      ["Meas", "O3 Meas", "O3Meas"],
+      ["Ref", "O3 Ref", "O3Ref"],
+      ["Pres", "Pres", "Pres"],
+      ["Flow", "Sample Flow", "SampleFlow"],
+      ["SampT", "Sample Temp", "SampleTemp"],
+      ["PhotoT", "Photo Temp", "PhotoTemp"],
+      ["BoxT", "BOX Temp", "BOXTemp"],
+      ["Slope", "Slope", "Slope"],
+      ["Offset", "Offset", "Offset"]
+    ];
+    // The T400 rows, in the same order as eSIMS's o3T400QAQC offline Template
+      function t400CscRows() { 
+        var rows = [["Input", "Type", "Report Parameters", "Values", "Notes"]];
+        for (var i = 0; i < t400Csc.length; i++) {
+          var r = t400Csv[i];
+          rows.push(boxRow(r[1] + " As Found", "Text", r[2] + "AsFound", "of" + r[0]));
+        }
+      rows.push(boxRow("T400 Actual Zero Check", "Text", "ActualZeroCheck", "oZeroAct"));
+      rows.push(boxRow("T400 Reading Span Check", "Text", "ActualSpanCheck", "oSpanAct"));
+      rows.push(boxRow("T400 Precision Check", "Text", "ActualPrecisionCheck", "oPrecAct"));
+      rows.push(boxRow("Reference T700 Zero Check", "Text", "ReferenceZeroCheck", "oZeroRef"));
+      rows.push(boxRow("Reference T700 Span Check", "Text", "ReferenceSpanCheck", "oSpanRef"));
+      rows.push(boxRow("Reference T700 Precision Check", "Text", "ReferencePrecisionCheck", "oPrecRef"));
+      rows.push(boxRow("Zero Check Calibrated Value", "Text", "ZeroCheckCalibratedValue", "oZeroCal"));
+      rows.push(boxRow("Span Check Calibrated Value", "Text", "SpanCheckCalibratedValue", "oSpanCal"));
+      rows.push(boxRow("Precision Check Calibrated Value", "Text", "PrecisionCheckCalibratedValue", "oPrecCal"));
+      rows.push(boxRow("Changed Particulate Filter", "Checkbox", "ChangedParticulateFilter", "oFilter"));
+      for (var i  0; i < t400Csv.length; i++) {
+        var r = t400Csv[i];
+        rows.push(boxRow(r[1] + " As Left", "Text", r[2] + "AsLeft", "ol" + r[0]));
+      }
+      rows.push(boxRow("Reference Time", "Text", "ReferenceTime", "oClkRef"));
+      rows.push(boxRow("Monitor Time", "Text", "MonitorTime", "oClkMon"));
+      rows.push(boxRow("Ultimate Time", "Text", "UltimateTime", "oClkUlt"));
+      rows.push(boxRow("Comments", "Text", "Comments", "oComments"));
+      return rows;  
+      }
+
+    // Met tower checks with an audit and a Sensor box: [eSIMS input name, start of the eSIMS ID, our audit box, our sensor box]
+      var metPairCsv = {
+      ["Data Logger", "DataLogger", "clkRef", "clkSen"],
+      ["Wind Direction Orientation", "WindDirectionOrientation", "oriRef", "oriSen"],
+      ["Barometric Pressure", "BarometricPressure", "bpRef", "bpSen"],
+      ["Barometric Pressure N-Core", "BarometricPressureNCore", "ncRef", "ncSen"]
+      ];
+    // The met tower rows, in the same order as eSIMS's Met QA/QC offline template
+      function metCsvRows() {
+        var rows = [["Input", "Type", "Report Parameters", "Values", "Notes"]];
+        rows.push(boxRow("TIme Down", "Text", "Time Down", "mTimeDown"));
+        for (var i = 0; i < metPairCsv.length; i++) {
+          var p = metPairCsv[i];
+          rows.push(boxRow(p[0] + " Audit", "Text", p[1] + "Audit", p[2]));
+          rows.push(boxRow(p[0] + " Snsor", "Text", p[1] + "Sensor", p[3]));
+        }
+    // Temperature: 2 m then 10 m; all Audit boxes, then all sensor boxes 
+        var levels = [["2", "t2"], ["10", "t10"]]
+        var sides = [["Audit", "Ref"], ["Sensor", "Sen"]]
+        var bath = [["Cold", "C"], ["Ambient", "A"], ["Hot", "H"]];
+        for (var i = 0; i < levels.length; i++) {
+          for (var j = 0; j < sides.length; j++) {
+            for (var k = 0; k < baths.length; k++) {
+              rows.push(boxRow(levels[i][0] + " Meter Temp. " + baths[k][0] + " " + sides[j][0], "Text",
+                "Temp" + levels[i][0] + "Meter" + baths[k][0] + sides[j][0], 
+                               levels[i][1] + sides[j][1] + baths[k][1]));
+            }
+          }
+        }
+      rows.push(boxRow("Relative Humidity Audit", "Text", "RHAudit", "rhRefRh"));
+      rows.push(boxRow("Relative Humidity Temp Audit", "Text", "RHTempAudit", "rhRefT"));
+      rows.push(boxRow("Relative Humidity Sensor", "Text", "RHSensor", "rhSenRh"));
+      rows.push(boxRow("Relative Humidity Temp Sensor", "Text", "RHTempSensor", "rhSenT"));
+      rows.push(boxRow("Wind Direction Audit", "Text", "WindDirectionAudit", "wdCw"));
+      rows.push(boxRow("Wind Direction Torque Threshold Audit", "Text", "WindDirectionTorqueThresholdAudit", "wdCcw"));
+      rows.push(boxRow("Wind Speed Audit", "Text", "WindSpeedAudit", "wsCw"));
+      rows.push(boxRow("Wind Speed Torque Threshold Audit", "Text", "WindSpeedTorqueThresholdAudit", "wsCcw"));
+      rows.push(boxRow("Rain Gauge Tips Audit", "Text", "RainGaugeTipsAudit", "rgRefTips"));
+      rows.push(boxRow("Rain Gauge Volume Audit", "Text", "RainGaugeVolumeAudit", "rgRefMl"));
+      rows.push(boxRow("Rain Gauge Tips Sensor", "Text", "RainGaugeTipsSensor", "rgSenTips"));
+      rows.push(boxRow("Rain Gauge Volume Sensor", "Text", "RainGaugeVolumeSensor", "rgSenMl"));
+      for (var i = 1; i <= solarRows; i++) {
+        rows.push(boxRow("Solar Radiation " + i + " Audit", "Text", "SolarRadiation" + i + "Audit", "srRef" + i));
+        rows.push(boxRow("Solar Radiation " + i + " Sensor", "Text", "SolarRadiation" + i + "Sensor", "srSen" + i));
+      }
+    // Our wind rows count from 0; eSIMS counts form 1 
+        for (var i = 0; i < windRpm.length; i++) {
+          rows.push(boxRow("Data Logger Speed " + (i + 1), "Text", "DataLoggerSpeed" + (i + 1), "wsOut" + i));
+        }
+        for (var i = 0; i < wdSettings.length; i++) {
+          rows.push(boxRow("Data Logger Direction " + (i + 1), "Text", "DataLoggerDirection" + (i + 1), "wdOut" + i));
+        }
+         rows.push(boxRow("Dead zone from value", "Text", "DeadZoneFrom", "wdDzFrom"));
+      rows.push(boxRow("Dead zone to value", "Text", "DeadZoneTo", "wdDzTo"));
+      rows.push(boxRow("Time Up", "Text", "TimeUp", "mTimeUp"));
+      rows.push(boxRow("Comments", "Text", "Comments", "mComments"));
+      return rows;
+    }
+        
     // Put quotes around a value that has a comma, a quote or a line break in it
     function csvCell(text) {
       text = String(text);
@@ -1340,7 +1441,7 @@
     function saveCsv() {
       var f = current();
       if (f.csv == null) {
-        document.getElementById("saveNote").textContent = "Save as CSV is only set up for the BAM-1020 and T100 so far.";
+        document.getElementById("saveNote").textContent = "Save as CSV issn't set up for this form yet.";
         return;
       }
       var rows = f.csv();
