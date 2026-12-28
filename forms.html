@@ -1379,7 +1379,7 @@
     // The met tower rows, in the same order as eSIMS's Met QA/QC offline template
       function metCsvRows() {
         var rows = [["Input", "Type", "Report Parameters", "Values", "Notes"]];
-        rows.push(boxRow("Time Down", "Text", "Time Down", "mTimeDown"));
+        rows.push(boxRow("Time Down", "Text", "TimeDown", "mTimeDown"));
         for (var i = 0; i < metPairCsv.length; i++) {
           var p = metPairCsv[i];
           rows.push(boxRow(p[0] + " Audit", "Text", p[1] + "Audit", p[2]));
