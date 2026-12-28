@@ -491,7 +491,7 @@ How to use it
   3. Save as PDF opens the print dialog. Choose Save as PDF as the printer.
      The PDF is named from the form, site and date, and leaves out the menu,
      buttons and notes.
-   4. Start a new form clears only the form on screen, after asking. Save the
+  4. Start a new form clears only the form on screen, after asking. Save the
      PDF first.
 
 Saving
@@ -518,7 +518,8 @@ BAM-1020 calculations (matched to the eSIMS form)
     It handles midnight (23:59 vs 00:02 is 3 Minutes).
   - Datalogger Diff = size of (BAM - datalogger), 2 decimals.
 
-These were checked against values typed into eSIMS (December 21 through December 28, 2026).
+These were checked against values typed into eSIMS 
+(December 21 through December 28, 2026).
 
 BAM-1020 tolerances (shown red when not met)
 --------------------------------------------
@@ -787,7 +788,7 @@ NowCast                13        13
 Units                  92        92
 AQI to Concentration   42        42
 GPT                    15        15
-Field Check Forms      118        118
+Field Check Forms      118       118
 Total                  390       390
 
 Test dates: November 25, 2026; AQI to Concentration December 8, 2026; CO
@@ -1480,10 +1481,18 @@ Enclosure 25 C                      Pass                Pass                PASS
 Enclosure 50 C                      Pass                Pass                PASS
 Enclosure -2 C                      Fail (red)          Fail (red)          PASS
 Enclosure 51 C                      Fail (red)          Fail (red)          PASS
-Clock 10:02:30 vs 10:00:00          +2.5 min            +2.5 min            PASS
-Clock 09:54:00 vs 10:00:00          -6 min (red)        -6 min (red)        PASS
-Clock 00:02:00 vs 23:59:00 [Across  +3 min              +3 min              PASS
+Clock 10:02:30 vs 10:00:00          2.5 Minutes         2.5 Minutes         PASS
+Clock 09:54:00 vs 10:00:00          6 Minutes (red)     6 Minutes (red)     PASS
+Clock 00:02:00 vs 23:59:00 [Across  3 Minutes           3 Minutes           PASS
 midnight]
+Clock 11:47:48 vs 11:47:49 [eSIMS   1 Seconds           1 Seconds           PASS
+test]
+Clock 11:47:48 vs 11:49:10 [eSIMS   1.37 Minutes        1.37 Minutes        PASS
+test]
+Clock 11:47:48 vs 11:48:48 [eSIMS   1 Minutes           1 Minutes           PASS
+test]
+Clock 11:47:48 vs 11:52:30 [eSIMS   4.7 Minutes         4.7 Minutes         PASS
+test]
 Datalogger 8.4 vs 7.4               1.00                1.00                PASS
 Datalogger 8.4 vs 7.2               1.20 (red)          1.20 (red)          PASS
 Temperature BAM box cleared         (blank)             (blank)             PASS
@@ -1685,7 +1694,6 @@ Upload met tower CSV on a blank     Green pop-up;       Green pop-up;       PASS
 Met QA/QC report [eSIMS]            boxes filled        boxes filled
 Upload T400 CSV on a blank A4       Green pop-up;       Green pop-up;       PASS
 report [eSIMS]                      boxes filled        boxes filled
------
 
 2d. BAM clock rows. Replace lines 1352-1355 (the three "Clock" rows: four lines,
 ending with "midnight]") with:
@@ -1702,7 +1710,6 @@ Clock 11:47:48 vs 11:48:48 [eSIMS   1 Minutes           1 Minutes           PASS
 test]
 Clock 11:47:48 vs 11:52:30 [eSIMS   4.7 Minutes         4.7 Minutes         PASS
 test]
------
 
 ==============================================================================
 8. LIMITS
@@ -1726,8 +1733,6 @@ test]
     points together and are not calculated here.
   - Offline, the app shows the last copy it saved. The live map and camera
     need internet.
-  - Field Check Forms keeps one BAM form at a time, saved only on the device
-    and browser where it was typed. Save the PDF before starting a new form.
   - The forms are an offline worksheet. The record is still entered into
     eSIMS.
   - Field Check Forms keeps one copy of each form, saved only on the device
