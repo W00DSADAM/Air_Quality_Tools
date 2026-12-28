@@ -1070,7 +1070,7 @@
         bam: { div: "bamForm", key: "aqForm-bam", title: "BAM Monthly Check", site: "hdrSite", date: "hdrDate", csv: bamCsvRows },
         met: {div: "metForm", key: "aqForm-met", title: "Met Tower Check", site: "mhSite", date: "mhDate", csv: metCsvRows },
         t100: { div: "t100Form", key: "aqForm-t100", title: "T100 SO2 Check", site: "shSite", date: "shDate", csv: t100CsvRows },
-        t400: { div: "t400Form", key: "aqForm-t400", title: "T400 O3 Check", site: "ohSite", date: "ohDate", csv: t400CscRows}
+        t400: { div: "t400Form", key: "aqForm-t400", title: "T400 O3 Check", site: "ohSite", date: "ohDate", csv: t400CsvRows}
       };
       // The form picked in the dropdown
       function current() {
@@ -1328,7 +1328,7 @@
       return rows;
       }
     // T400 readings: [our id, eSIMS input name, start of the eSIMS ID]
-      var t400Scv = [
+      var t400Csv = [
       ["Conc", "Current O3 Conc.", "CurrentO3Conc"],
       ["Stabil", "Stabil", "Stabil"],
       ["Meas", "O3 Meas", "O3Meas"],
@@ -1342,9 +1342,9 @@
       ["Offset", "Offset", "Offset"]
     ];
     // The T400 rows, in the same order as eSIMS's o3T400QAQC offline Template
-      function t400CscRows() { 
+      function t400CsvRows() { 
         var rows = [["Input", "Type", "Report Parameters", "Values", "Notes"]];
-        for (var i = 0; i < t400Csc.length; i++) {
+        for (var i = 0; i < t400Csv.length; i++) {
           var r = t400Csv[i];
           rows.push(boxRow(r[1] + " As Found", "Text", r[2] + "AsFound", "of" + r[0]));
         }
@@ -1358,7 +1358,7 @@
       rows.push(boxRow("Span Check Calibrated Value", "Text", "SpanCheckCalibratedValue", "oSpanCal"));
       rows.push(boxRow("Precision Check Calibrated Value", "Text", "PrecisionCheckCalibratedValue", "oPrecCal"));
       rows.push(boxRow("Changed Particulate Filter", "Checkbox", "ChangedParticulateFilter", "oFilter"));
-      for (var i  0; i < t400Csv.length; i++) {
+      for (var i = 0; i < t400Csv.length; i++) {
         var r = t400Csv[i];
         rows.push(boxRow(r[1] + " As Left", "Text", r[2] + "AsLeft", "ol" + r[0]));
       }
@@ -1370,7 +1370,7 @@
       }
 
     // Met tower checks with an audit and a Sensor box: [eSIMS input name, start of the eSIMS ID, our audit box, our sensor box]
-      var metPairCsv = {
+      var metPairCsv = [
       ["Data Logger", "DataLogger", "clkRef", "clkSen"],
       ["Wind Direction Orientation", "WindDirectionOrientation", "oriRef", "oriSen"],
       ["Barometric Pressure", "BarometricPressure", "bpRef", "bpSen"],
@@ -1379,16 +1379,16 @@
     // The met tower rows, in the same order as eSIMS's Met QA/QC offline template
       function metCsvRows() {
         var rows = [["Input", "Type", "Report Parameters", "Values", "Notes"]];
-        rows.push(boxRow("TIme Down", "Text", "Time Down", "mTimeDown"));
+        rows.push(boxRow("Time Down", "Text", "Time Down", "mTimeDown"));
         for (var i = 0; i < metPairCsv.length; i++) {
           var p = metPairCsv[i];
           rows.push(boxRow(p[0] + " Audit", "Text", p[1] + "Audit", p[2]));
-          rows.push(boxRow(p[0] + " Snsor", "Text", p[1] + "Sensor", p[3]));
+          rows.push(boxRow(p[0] + " Sensor", "Text", p[1] + "Sensor", p[3]));
         }
     // Temperature: 2 m then 10 m; all Audit boxes, then all sensor boxes 
         var levels = [["2", "t2"], ["10", "t10"]]
         var sides = [["Audit", "Ref"], ["Sensor", "Sen"]]
-        var bath = [["Cold", "C"], ["Ambient", "A"], ["Hot", "H"]];
+        var baths = [["Cold", "C"], ["Ambient", "A"], ["Hot", "H"]];
         for (var i = 0; i < levels.length; i++) {
           for (var j = 0; j < sides.length; j++) {
             for (var k = 0; k < baths.length; k++) {
@@ -1441,7 +1441,7 @@
     function saveCsv() {
       var f = current();
       if (f.csv == null) {
-        document.getElementById("saveNote").textContent = "Save as CSV issn't set up for this form yet.";
+        document.getElementById("saveNote").textContent = "Save as CSV isn't set up for this form yet.";
         return;
       }
       var rows = f.csv();
