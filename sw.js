@@ -1,4 +1,4 @@
-const CACHE = "aq-tools-v1.7";
+const CACHE = "aq-tools-v1.8";
 const FILES = [
   "./", "index.html", "nowcast.html", "aqi.html", "reverse.html", "units.html", "gpt.html", "forms.html", "map.html", "overview.html", "user-guide.txt", "style.css", "favicon.svg", "manifest.json", "icon-180.png", "icon-192.png", "icon-512.png"
   ];
