@@ -248,7 +248,8 @@
       <p class="note">Everything is saved on this device as you type. When you're done, save a PDF, then press New sheet to clear the page. Full details and test results: <a href="user-guide.txt">user guide</a>.</p>
     </div>
 <script>
-  // Read a box: its number, or null if it's blank function num(id) {
+  // Read a box: its number, or null if it's blank 
+  function num(id) {
   var text = document.getElementById(id).value;
   return (text == "") ? null : parseFloat(text);
   }
