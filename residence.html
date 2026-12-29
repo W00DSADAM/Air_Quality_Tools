@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Probe Residence Time</title>
+    <meta name="viewport" content="width-device-width, initial-scale=1">
+    <link href="https://fonts.googleapis.com/css2?family-Barlow:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <link rel="icon" href="favicon.svg">
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="icon-180.png">
+    <meta name="theme-color" content="#1b1b1b">
+  <script>
+    if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
+  </script>
+    <style>
+      body { 
+        font-family: "Barlow", Arial, sans-serif;
+        background: #000000;
+        color: #e6e6e6;
+        color-scheme: dark;
+        max-width: 800px;
+        margin: 30px auto;
+        padding: 0 16px;
+      }
+      h1 {
+        color: #6cb4ee;
+      }
+      .card { 
+        background: #1a1a1a;
+        border-radius: 10px;
+        padding: 16px 20px;
+        margin-bottom: 16px;
+        box-shadow: 0 1px 4px rgba(255, 255, 255, 0.08);
+      }
+      .card h2 {
+        margin-top: 0;
+        font-size: 20px;
+        color: #6cb4ee;
+      }
+      .note { 
+        font-size: 14px;
+        color: #9aa4b2;
+      }
+      input, select, textarea {
+        font-size: 16px;
+        padding: 6px;
+        background: #262626;
+        color: #ffffff;
+        border: 1px solid #444444;
+        border-radius: 6px;
+        box-sizing: border-box;
+        font-family: inherit;
+      }
+      textarea {
+        width: 100%;
+        min-height: 60px;
+      }
+      button { 
+        font-size: 16px;
+        padding: 8px 14px;
+        margin: 4px 8px 4px 0;
+        background: #262626;
+        color: #6cb4ee;
+        border: 1px solid #6cb4ee;
+        border-radius: 6px;
+        cursor: pointer;
+      }
+      /* A grid of labeled boxes that wraps on small screen */
+      .fields { 
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        gap: 10px 16px;
+      }
+      .fields label { 
+        display: block;
+        font-size: 14px;
+        color: #9aa4b2;
+        margin-bottom: 2px;
+      }
+      .fields input, .fields textarea {
+        width: 100%;
+      }
+      .wide { 
+        grid-column: 1 / -1;
+      }
+      table {
+        width: 100%
+        border-collapse: collapse;
+        table-layout: fixed;
+      }
+      th {
+        font-size: 14px;
+        font-weight: normal;
+        color: #9aa4b2;
+        text-align: left;
+        padding: 4px;
+      } 
+      td { 
+        padding: 4px;
+      }
+      td input { 
+        width: 100%;
+      }
+      .out { 
+        font-weight: bold;
+        color: #6cb4ee;
+      }
+      .bad {
+        color: #ff4d4d;
+      }
+      .warn { 
+        color: #ff24d;
+      }
+      .formula {
+        font-family: Consolas, monospace;
+        font-size: 15px;
+      }
+      /* Printing/ Save as PDF: white paper, no menu or buttons */
+      @media print {
+        body { 
+          background: #ffffff;
+          color: #000000;
+          color-scheme: light;
+          max-width: none;
+          margin: 0;
+          font-size: 12px
+        }
+        .topnav, no-print {
+          display: none;
+        }
+        .card {
+          background: #ffffff;
+          box-shadow: none;
+          border: 1px solid #999999;
+          break-inside: avoid;
+          padding: 8px 12px;
+          margin-bottom: 8px;
+        }
+        .card h2, h1 {
+          color: #000000;
+        }
+        input, select, textarea {
+          background: #ffffff;
+          color: #000000;
+          border: 1px solid #999999;
+        }
+        .fields label, th, .note {
+          color: #333333;
+        }
+        .out {
+          color: #000000;
+        }
+        .bad {
+          color: #cc0000;
+        }
+        .warn {
+          color: #a06c00;
+        }
+      }
+</style>  </head>
+<body> 
+<nav class="topnav">
+      <a href="index.html">Home</a>
+      <a href="nowcast.html">NowCast</a>
+      <a href="aqi.html">AQI</a>
+      <a href="units.html">Units</a>
+      <a href="map.html">Map</a>
+      <a href="reverse.html">AQI to Concentration</a>
+      <a href="gpt.html">GPT</a>
+      <a href="forms.html">Forms</a>
+      <a href="residence.html" aria-current="page">Residence Time</a>
+      <a href="mfc.html">MFC</a>
+    </nav>
+  <h1>Probe Residence Time</h1>
+  <p class="lede no-pring">How long a sample takes to travel from the probe inlet, throught the manifold, to each instrument. Laid out liek the Probe Residence Time - Multiple Diameters sheet. Totals turn yellow over 10 seconds and red over 20. </p>
+  
+  <div class="card">
+    <h2>Site</h2>
+    <div class="fields">
+      <div><label>Site name</label><input id="site"></div>
+      <div><label>Auditors</label><input id="auditors"></div>
+      <div><label>Date</label><input id="date" type="date"></div>
+      <div><label>Pollutant</label><input id="pollutant"></div>
+      <div><label>Booster pump flow (LPM)</label><input id="booster" type="number"></div>
+      </div>
+    </div>
+
+  <div class="card">
+    <h2>Probe and Manifold</h2>
+    <table>
+       <tr><th></th><th>Probe</th><th>Manifold</th></tr>
+        <tr><th>Material</th><td><input id="prMat" value="Teflon"></td><td><input id="mnMat" value="Glass"></td></tr>
+        <tr><th>ID (mm)</th><td><input id="prId" type="number" list="ids"></td><td><input id="mnId" type="number" list="ids"></td></tr>
+        <tr><th>Length (m)</th><td><input id="prLen" type="number"></td><td><input id="mnLen" type="number"></td></tr>
+        <tr><th>Flow (lpm)</th><td><input id="prFlow" type="number"></td><td><input id="mnFlow" type="number"></td></tr>
+        <tr><th>Time (s)</th><td><span id="prTime" class="out"></span></td><td><span id="mnTime" class="out"></span></td></tr>
+    </table>
+  </div>
+  <!-- The size Manifold to Instrument cards are built by buildLines() below -->
+  <div id="lines"></div>
+
+  <div class="card">
+    <h2>How it's calculated</h2>
+    <p>Residence time (s) = <span class="formula">π × ID² × Length × 0.015 ÷ Flow</span></p>
+    <p class="note">The same as π × radius² (mm) × Length (m) × 60 (sec/min) ÷ (Flow (lpm) × 1000). The sheet uses 3.14 for π; this page uses the exact value, so its times are about 0.05% higher.</p>
+      <p>Total residence time = probe + manifold + that instrument's T1 + T2 + T3.</p>
+      <p>AIS equivalent length = <span class="formula">(T2 ID ÷ T1 ID)² × T2 length + (T3 ID ÷ T1 ID)² × T3 length + T1 length</span></p>
+      <p class="note">Used for entry into the Audit Information System, where different diameters of tubing are present. Enter T1's ID with this length.</p>
+      <p class="note">Total residence time must be less than 20 seconds for reactive gas monitors. Under 10 seconds is recommended.</p>
+    </div>
+  <div class="card">
+    <h2>Common Sample Line Diameters</h2>
+    <table>
+      <tr><th>Outside diameter</th><th>Wall</th><th>Inside diameter (mm)</th></tr>
+      <tr><td>1/8"</td><td>.030"</td><td>1.6</td></tr>
+      <tr><td>3/16"</td><td>.030"</td><td>3.2</td></tr>
+      <tr><td>1/4"</td><td>.030"</td><td>4.8</td></tr>
+      <tr><td>1/4"</td><td>.062"</td><td>3.2</td></tr>
+      <tr><td>5/16"</td><td>.030"</td><td>6.4</td></tr>
+      <tr><td>5/16"</td><td>.062"</td><td>4.8</td></tr>
+      <tr><td>3/8"</td><td>.030"</td><td>7.9</td></tr>
+      <tr><td>3/8"</td><td>.062"</td><td>6.4</td></tr>
+      <tr><td>1/2"</td><td>.030"</td><td>11.1</td></tr>
+      <tr><td>1/2"</td><td>.062"</td><td>9.5</td></tr>
+      <tr><td>1.25" manifold</td><td>.25"</td><td>25.4</td></tr>
+      <tr><td>2.0" manifold</td><td>.25"</td><td>44.5</td></tr>
+    </table>
+    <p class="note">"Thin wall" is typically .030"; "thick wall" is typially .062".</p>
+  </div>
+ <!-- Choices offered in the ID boxes. You can still type any number. -->
+    <datalist id="ids">
+      <option value="1.6" label='1/8" thin wall'>
+      <option value="3.2" label='3/16" thin or 1/4" thick'>
+      <option value="4.8" label='1/4" thin or 5/16" thick'>
+      <option value="6.4" label='5/16" thin or 3/8" thick'>
+      <option value="7.9" label='3/8" thin wall'>
+      <option value="9.5" label='1/2" thick wall'>
+      <option value="11.1" label='1/2" thin wall'>
+      <option value="25.4" label='1.25" manifold'>
+      <option value="44.5" label='2.0" manifold'>
+    </datalist>
+
+    <div class="card no-print">
+      <button onclick="savePdf()">Save as PDF</button>
+      <button onclick="newSheet()">New sheet</button>
+      <p class="note" id="saveNote"></p>
+      <p class="note">Everything is saved on this device as you type. When you're done, save a PDF, then press New sheet to clear the page. Full details and test results: <a href="user-guide.txt">user guide</a>.</p>
+    </div>
+
+    <!-- Stage 2: the <script> goes here -->
+  </body>
+</html>
+==========================================================
