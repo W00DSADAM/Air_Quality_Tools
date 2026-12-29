@@ -627,7 +627,9 @@ Details page (SO2T100QAQC, BAM1020QAQC, Met QA/QC and O3T400QAQC).
      instrument. Uploading onto an existing event only attaches the file.
   3. Under Upload an Offline Form, choose the file and click Upload Form
      File. A green pop-up means it worked. Check the boxes, then Save.
-     
+  
+  - The first line is Input, Type, Report Parameters, Values, Notes. The
+    column names must match exactly, or nothing fills in.  
   - There is no blank line at the end. A blank last line (Excel adds one
     when it saves a CSV) stops eSIMS after it fills the boxes, before the
     green pop-up.
