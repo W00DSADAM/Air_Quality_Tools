@@ -247,7 +247,189 @@
       <p class="note" id="saveNote"></p>
       <p class="note">Everything is saved on this device as you type. When you're done, save a PDF, then press New sheet to clear the page. Full details and test results: <a href="user-guide.txt">user guide</a>.</p>
     </div>
+<script>
+  // Read a box: its number, or null if it's blank function num(id) {
+  var text = document.getElementById(id).value;
+  return (text == "") ? null : parseFloat(text);
+  }
 
-    <!-- Stage 2: the <script> goes here -->
+  // Build one row of a T1/ T2/ T3 table.
+  // Label is the row name, part is the start of each box's id.
+  function lineRow(label, part, n, type, value) { 
+    var html = "<tr><th>" + label + "</th>";
+    for (var k = 1; k <= 3; k++) {
+      var id = part + n + "_" + k;
+      if (type == "out") {
+        html += "<td><span id='" + id + "' class='out'></span></td>";
+          } else if (type == "text") {
+            html += "<td><input id='" + id + "' value='" + value + "'></td>";
+          } else {
+            html += "<td><input id='" + id + "' type='number'" + ((part == "id") ? " list='ids'" : "") + "></td>";
+          }
+        }
+        return html + "</tr>";
+      }
+ // Build the six Manifold to Instrument cards
+      function buildLines() {
+        var html = "";
+        for (var n = 1; n <= 6; n++) {
+          html += "<div class='card'><h2>Manifold to Instrument " + n + "</h2>";
+          html += "<div class='fields'>";
+          html += "<div><label>Instrument</label><input id='name" + n + "'></div>";
+          html += "<div><label>Flow (lpm)</label><input id='flow" + n + "' type='number'></div>";
+          html += "</div>";
+          html += "<table><tr><th></th><th>T1</th><th>T2</th><th>T3</th></tr>";
+          html += lineRow("Material", "mat", n, "text", "Teflon");
+          html += lineRow("ID (mm)", "id", n, "number");
+          html += lineRow("Length (m)", "len", n, "number");
+          html += lineRow("Time (s)", "t", n, "out");
+          html += "</table>";
+          html += "<p>Line time: <span id='line" + n + "' class='out'></span></p>";
+          html += "<p>Total residence time: <span id='total" + n + "' class='out'></span></p>";
+          html += "<p>AIS entry: <span id='ais" + n + "' class='out'></span></p>";
+          html += "</div>";
+        }
+        document.getElementById("lines").innerHTML = html;
+      }
+
+      // Time for one piece of tubing, in seconds, or null if a box is blank
+      function pieceTime(id, len, flow) {
+        if (id == null || len == null || flow == null || flow <= 0) {
+          return null;
+        }
+        return Math.PI * id * id * len * 0.015 / flow;
+      }
+
+      // Put a time in a box: blank if null, 2 decimals otherwise
+      function showTime(outId, t) {
+        document.getElementById(outId).textContent = (t == null) ? "" : t.toFixed(2) + " s";
+      }
+
+      function calc() {
+        var probe = pieceTime(num("prId"), num("prLen"), num("prFlow"));
+        var manifold = pieceTime(num("mnId"), num("mnLen"), num("mnFlow"));
+        showTime("prTime", probe);
+        showTime("mnTime", manifold);
+
+        for (var n = 1; n <= 6; n++) {
+          var flow = num("flow" + n);
+          var line = 0;
+          var any = false;
+          for (var k = 1; k <= 3; k++) {
+            var t = pieceTime(num("id" + n + "_" + k), num("len" + n + "_" + k), flow);
+            showTime("t" + n + "_" + k, t);
+            if (t != null) {
+              line += t;
+              any = true;
+            }
+          }
+
+          // Line time and total, only once a piece has a time
+          var totalBox = document.getElementById("total" + n);
+          if (any) {
+            showTime("line" + n, line);
+            var total = (probe || 0) + (manifold || 0) + line;
+            showTime("total" + n, total);
+            totalBox.className = (total > 20) ? "out bad" : (total > 10) ? "out warn" : "out";
+          } else {
+            showTime("line" + n, null);
+            showTime("total" + n, null);
+            totalBox.className = "out";
+          }
+
+          // AIS equivalent length, at T1's diameter
+          var id1 = num("id" + n + "_1");
+          var len1 = num("len" + n + "_1");
+          var ais = document.getElementById("ais" + n);
+          ais.textContent = "";
+          if (id1 != null && len1 != null && id1 > 0) {
+            var equiv = len1;
+            for (var k = 2; k <= 3; k++) {
+              var id = num("id" + n + "_" + k);
+              var len = num("len" + n + "_" + k);
+              if (id != null && len != null) {
+                equiv += (id / id1) * (id / id1) * len;
+              }
+            }
+            ais.textContent = id1 + " mm ID, " + equiv.toFixed(2) + " m";
+          }
+        }
+      }
+
+      // ---------- Saving on this device ----------
+
+      // Save every box on the page
+      function saveSheet() {
+        var data = {};
+        var boxes = document.querySelectorAll("input");
+        for (var i = 0; i < boxes.length; i++) {
+          data[boxes[i].id] = boxes[i].value;
+        }
+        try {
+          localStorage.setItem("aqResidence", JSON.stringify(data));
+          document.getElementById("saveNote").textContent = "Saved on this device at " + new Date().toLocaleTimeString();
+        } catch (e) {
+          document.getElementById("saveNote").textContent = "Couldn't save on this device. Save a PDF before closing.";
+        }
+      }
+
+      // Put the saved boxes back
+      function loadSheet() {
+        var saved = null;
+        try {
+          saved = localStorage.getItem("aqResidence");
+        } catch (e) {
+          return;
+        }
+        if (saved == null) {
+          return;
+        }
+        var data = JSON.parse(saved);
+        for (var id in data) {
+          var box = document.getElementById(id);
+          if (box != null) {
+            box.value = data[id];
+          }
+        }
+        document.getElementById("saveNote").textContent = "Your saved sheet was restored.";
+      }
+
+      // Clear the page after asking. Material boxes go back to Teflon / Glass.
+      function newSheet() {
+        if (!confirm("Clear this sheet and start a new one? Save a PDF first if you need it.")) {
+          return;
+        }
+        try {
+          localStorage.removeItem("aqResidence");
+        } catch (e) { }
+        var boxes = document.querySelectorAll("input");
+        for (var i = 0; i < boxes.length; i++) {
+          boxes[i].value = boxes[i].defaultValue;
+        }
+        calc();
+        document.getElementById("saveNote").textContent = "Started a new sheet.";
+      }
+
+      // Save as PDF: name the file from the site and date, then open the print dialog
+      function savePdf() {
+        var site = document.getElementById("site").value || "Site";
+        var date = document.getElementById("date").value || "date";
+        var oldTitle = document.title;
+        document.title = "Residence Time - " + site + " - " + date;
+        window.print();
+        document.title = oldTitle;
+      }
+
+      // Start up: build the cards, put back any saved sheet, then work out the times
+      buildLines();
+      loadSheet();
+      calc();
+
+      // Any typing: work out the times again and save
+      document.addEventListener("input", function () {
+        calc();
+        saveSheet();
+      });
+    </script>
   </body>
 </html>
