@@ -627,11 +627,7 @@ Details page (SO2T100QAQC, BAM1020QAQC, Met QA/QC and O3T400QAQC).
      instrument. Uploading onto an existing event only attaches the file.
   3. Under Upload an Offline Form, choose the file and click Upload Form
      File. A green pop-up means it worked. Check the boxes, then Save.
-
-  - The first line is Input,Type,Report Parameters,Values,Notes. eSIMS's
-    upload code (handleCSV) looks for "Report Parameters" and "Values".
-    A template with "ID" and "Value" stops it with "Cannot read properties
-    of undefined (reading 'replace')" and nothing fills in.
+     
   - There is no blank line at the end. A blank last line (Excel adds one
     when it saves a CSV) stops eSIMS after it fills the boxes, before the
     green pop-up.
@@ -1640,9 +1636,8 @@ Field Check Forms (Save as CSV)
 -------------------------------
 
 Each CSV was compared with the eSIMS offline template from the instrument's
-Device Details page and read with the same steps as eSIMS's upload code
-(handleCSV in logFormHelper.js). The last three rows are uploads done in
-eSIMS, without saving.
+Device Details page and read with the same steps as eSIMS's upload code. 
+The last three rows are uploads done in eSIMS, without saving.
 
 Input                               Expected            Actual              Result
 ----------------------------------  ------------------  ------------------  ------
@@ -1683,13 +1678,13 @@ Any CSV, first line                 Input,Type,Report   Input,Type,Report   PASS
 Any CSV, end of file                No blank line at    No blank line at    PASS
                                     the end             the end
 All four CSVs read with eSIMS's     Read with no error  Read with no error  PASS
-own steps [handleCSV]
+own steps 
 T100 CSV file name                  T100 SO2 Check -    T100 SO2 Check -    PASS
                                     Test Site -         Test Site -
                                     2026-12-28.csv      2026-12-28.csv
 Save as CSV with no connection      File downloads      File downloads      PASS
 Upload T100 CSV on a blank A6       Green pop-up;       Green pop-up;       PASS
-report [eSIMS, #158]                boxes filled        boxes filled
+report                              boxes filled        boxes filled
 Upload met tower CSV on a blank     Green pop-up;       Green pop-up;       PASS
 Met QA/QC report [eSIMS]            boxes filled        boxes filled
 Upload T400 CSV on a blank A4       Green pop-up;       Green pop-up;       PASS
