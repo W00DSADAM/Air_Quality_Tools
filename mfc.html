@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Tank Concentrations vs MFC</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <link rel="icon" href="favicon.svg">
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="icon-180.png">
+    <meta name="theme-color" content="#1b1b1b">
+  <script>
+    if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
+  </script>
+    <style>
+      body { 
+        font-family: "Barlow", Arial, sans-serif;
+        background: #000000;
+        color: #e6e6e6;
+        color-scheme: dark;
+        max-width: 800px;
+        margin: 30px auto;
+        padding: 0 16px;
+      }
+      h1 {
+        color: #6cb4ee;
+      }
+      .card { 
+        background: #1a1a1a;
+        border-radius: 10px;
+        padding: 16px 20px;
+        margin-bottom: 16px;
+        box-shadow: 0 1px 4px rgba(255, 255, 255, 0.08);
+      }
+      .card h2 {
+        margin-top: 0;
+        font-size: 20px;
+        color: #6cb4ee;
+      }
+      .note { 
+        font-size: 14px;
+        color: #9aa4b2;
+      }
+      input, select, textarea {
+        font-size: 16px;
+        padding: 6px;
+        background: #262626;
+        color: #ffffff;
+        border: 1px solid #444444;
+        border-radius: 6px;
+        box-sizing: border-box;
+        font-family: inherit;
+      }
+      textarea {
+        width: 100%;
+        min-height: 60px;
+      }
+      button { 
+        font-size: 16px;
+        padding: 8px 14px;
+        margin: 4px 8px 4px 0;
+        background: #262626;
+        color: #6cb4ee;
+        border: 1px solid #6cb4ee;
+        border-radius: 6px;
+        cursor: pointer;
+      }
+      /* A grid of labeled boxes that wraps on small screen */
+      .fields { 
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        gap: 10px 16px;
+      }
+      .fields label { 
+        display: block;
+        font-size: 14px;
+        color: #9aa4b2;
+        margin-bottom: 2px;
+      }
+      .fields input, .fields textarea {
+        width: 100%;
+      }
+      .wide { 
+        grid-column: 1 / -1;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        table-layout: fixed;
+      }
+      th {
+        font-size: 14px;
+        font-weight: normal;
+        color: #9aa4b2;
+        text-align: left;
+        padding: 4px;
+      } 
+      td { 
+        padding: 4px;
+      }
+      td input { 
+        width: 100%;
+      }
+      .out { 
+        font-weight: bold;
+        color: #6cb4ee;
+      }
+      .bad {
+        color: #ff4d4d;
+      }
+      .warn { 
+        color: #ffd24d;
+      }
+      .formula {
+        font-family: Consolas, monospace;
+        font-size: 15px;
+      }
+      /* Printing/ Save as PDF: white paper, no menu or buttons */
+      @media print {
+        body { 
+          background: #ffffff;
+          color: #000000;
+          color-scheme: light;
+          max-width: none;
+          margin: 0;
+          font-size: 12px;
+        }
+        .topnav, .no-print {
+          display: none;
+        }
+        .card {
+          background: #ffffff;
+          box-shadow: none;
+          border: 1px solid #999999;
+          break-inside: avoid;
+          padding: 8px 12px;
+          margin-bottom: 8px;
+        }
+        .card h2, h1 {
+          color: #000000;
+        }
+        input, select, textarea {
+          background: #ffffff;
+          color: #000000;
+          border: 1px solid #999999;
+        }
+        .fields label, th, .note {
+          color: #333333;
+        }
+        .out {
+          color: #000000;
+        }
+        .bad {
+          color: #cc0000;
+        }
+        .warn {
+          color: #a06c00;
+        }
+      }
+  </style>  
+ </head>
+<body> 
+<nav class="topnav">
+      <a href="index.html">Home</a>
+      <a href="nowcast.html">NowCast</a>
+      <a href="aqi.html">AQI</a>
+      <a href="units.html">Units</a>
+      <a href="map.html">Map</a>
+      <a href="reverse.html">AQI to Concentration</a>
+      <a href="gpt.html">GPT</a>
+      <a href="forms.html">Forms</a>
+      <a href="residence.html">Residence Time</a>
+      <a href="mfc.html" aria-current="page">MFC</a>
+    </nav>
+    <h1>Tank Concentrations vs MFC</h1>
+    <p class="lede"> The concentration a calibrator makes from a gas cylinder and zero air, worked forwards like the Concentration Calc sheet, or backwards from a target. Flows turn red outside 10-90% of their MFC.</p>
+
+  <div class="card">
+    <h2>Calibrator MFCs</h2>
+    <div class="fields">
+      <div><label>Gas MFC (sccm)</label><input id="gasMfc" type="number" list="gasSizes" value="100" oninput="fillPresets()"></div>
+      <div><label>Dilution MFC (SLPM)</label><input id="dilMfc" type="number" list="dilSizes" value="10" oninput="fillPresets()"></div>
+    </div>
+    <p class="note" id="ranges"></p>
+    <p class="note"> Changing a size refills the flows below with the sheet's pattern: gas at 90% and 10%, dilution at 10%, 50% and 90%.</p>
+  </div>
+
+  <div class="card">
+    <h2>Tank Concentrations</h2>
+    <div class="fields">
+      <div><label>Enter Tank Conc (ppm)</label><input id="tank" type="number" oninput="calc()"></div>
+      <div><label>High gas flow (sccm)</label><input id="gasHi" type="number" oninput="calc()"></div>
+      <div><label>Low gas flow (sccm)</label><input id="gasLo" type="number" oninput="calc()"></div>
+    </div>
+    <table>
+      <tr><th>Dilution flow (Lpm)</th>
+       <td><input id="dil1" type="number" oninput="calc()"></td>
+       <td><input id="dil2" type="number" oninput="calc()"></td>
+       <td><input id="dil3" type="number" oninput="calc()"></td></tr>
+      <tr><th>Hi Conc (ppb)</th><td id="hi1" class="out"></td><td id="hi2" class="out"></td><td id="hi3" class="out"></td></tr>
+      <tr><th>Lo Conc (ppb)</th><td id="lo1" class="out"></td><td id="lo2" class="out"></td><td id="lo3" class="out"></td></tr>
+      <tr><th>Total flow, Hi (sccm)</th><td id="thi1"></td><td id="thi2"></td><td id="thi3"></td></tr>
+      <tr><th>Total flow, Lo (sccm)</th><td id="tlo1"></td><td id="tlo2"></td><td id="tlo3"></td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>Work Backwards</h2>
+    <div class="fields">
+      <div><label>Tank Conc (ppm)</Label><input id="bTank" type="number" oninput="calcBack()"></div>
+      <div><label>Target Conc (ppb)</label><input id="bTarget" type="number" oninput="calcBack()"></div>
+      <div><labe>Total flow (Lpm)</label><input id="bTotal" type="number" oninput="calcBack()"></div>
+    </div>
+    <p>Gas flow: <span id="bGas" class="out"></span></p>
+    <p>Dilution flow: <span id="bDil" class="out"></span></p>
+    <p class="note" id="bWork"></p>
+  </div>
+
+  <div class="card">
+    <h2>How it's calculated</h2>
+    <p>Concentration (ppb) = <span class="formula">Tank (ppm) × Gas flow ÷ Total flow × 1000</span></p>
+    <p class="note">Total flow = dilution flow + gas flow, both in sccm (1 Lpm = 1000 sccm). The × 1000 turns ppm into ppb.</p>
+    <p>Working backwards: <span class="formula">Gas flow (sccm) = Target (ppb) × Total flow (Lpm) ÷ Tank (ppm)</span></p>
+    <p class="note">Then dilution flow = total - gas flow. It's the same formula turned around.</p>
+    <p class="note">The sheet's 200 cc block uses dilution flows of 1, 4 and 6 Lpm; this page fills in 1, 5 and 9 for a 10 SLPM MFC. Type over them to match the sheet.</p>
+    <p class="note">Full details and test results: <a href="user-guide.txt">user guide</a>.</p>
+  </div>
+ <!-- Choices offered in the MFC size boxes. You can still type any number. -->
+  <datalist id="gasSizes">
+    <option value="20"><option value="100"><option value="200">
+  </datalist>
+  <datalist id="dilSizes">
+    <option value="5"><option value="10"><option value="20">
+  </datalist>
+<script>
+  // Read a box: its number, or null if it's blank
+  function num(id) {
+    var text = document.getElementById(id).value;
+    return (text == "") ? null : parseFloat(text);
+  }
+  // Is a flow within 10-90% of its MFC? (blank sizes count as ok)
+  function inRange(flow, size) { 
+    if (size == null || size <= 0) {
+      return true;
+    }
+    return flow >= size * 0.1 - 0.000001 && flow <= size * 0.9 + 0.000001;
+  }
+  // Turn a flow box red if it's outside its MFC's range 
+  function markBox(id, size) {
+    var flow = num(id);
+    var box = document.getElementById(id);
+    box.className = (flow != null && !inRange(flow, size)) ? "bad" : "";
+  }
+  // Fill the flows form the MFC sizes, using the sheet's patter
+  function fillPresets() {
+    var gas = num("gasMfc");
+    var dil = num("dilMfc");
+    var text = "";
+    if (gas != null && gas > 0) {
+      document.getElementById("gasHi").value = parseFloat((gas * 0.9).toFixed(3));
+      document.getElementById("gasLo").value = parseFloat((gas * 0.1).toFixed(3));
+      text += "Gas range: " + parseFloat((gas * 0.1).toFixed(3)) + " – " + parseFloat((gas * 0.9).toFixed(3)) + " sccm. ";
+    }
+    if (dil != null && dil > 0) {
+      document.getElementById("dil1").value = parseFloat((dil * 0.1).toFixed(3));
+      document.getElementById("dil2").value = parseFloat((dil * 0.5).toFixed(3));
+      document.getElementById("dil3").value = parseFloat((dil * 0.9).toFixed(3));
+      text += "Dilution range: " + parseFloat((dil * 0.1).toFixed(3)) + " - " + parseFloat((dil * 0.9).toFixed(3)) + " Lpm.";
+    }
+    document.getElementById("ranges").textContent = text;
+    calc();
+    calcBack();
+  }
+
+  // Forwards: the sheet's Hi and Lo table
+  function calc() { 
+    var tank = num("tank");
+    var gasHi = num("gasHi");
+    var gasLo = num("gasLo");
+    markBox("gasHi", num("gasMfc"));
+    markBox("gasLo", num("gasMfc"));
+    for (var i = 1; i <= 3; i++) {
+      markBox("dil" + i, num("dilMfc"));
+      var dil = num("dil" + i);
+      var cells = ["hi" + i, "lo" + i, "thi" + i, "tlo" + i];
+      for (var c = 0; c < cells.length; c++) {
+        document.getElementById(cells[c]).textContent = "";
+      }
+      if(dil == null) {
+        continue;
+      }
+      var dilSccm = dil * 1000;
+      if (gasHi != null && dilSccm + gasHi > 0) {
+        document.getElementById("thi" + i).textContent = parseFloat(dilSccm + gasHi);
+        if (tank != null) {
+          document.getElementById("hi" + i).textContent = (tank * gasHi / (dilSccm + gasHi) * 1000).toFixed(1);
+        }
+      }
+      if (gasLo != null && dilSccm + gasLo > 0) {
+        document.getElementById("tlo" + i).textContent = parseFloat((dilSccm + gasLo).toFixed(3));
+        if (tank != null) {
+          document.getElementById("lo" + i).textContent = (tank * gasLo / (dilSccm + gasLo) * 1000).toFixed(1);
+        }
+      }
+    }
+  }
+  // Backwards: the gas and dilution flows for a target
+  function calcBack() {
+    var tank = num("bTank");
+    var target = num("bTarget");
+    var total = num("bTotal");
+    var gasOut = document.getElementById("bGas");
+    var dilOut = document.getElementById("bDil");
+    var work = document.getElementById("bWork");
+    gasOut.textContent = "";
+    dilOut.textContent = "";
+    work.textContent = "";
+    gasOut.className = "out";
+    dilOut.className = "out";
+    if (tank == null || target == null || total == null) {
+      return;
+    }
+    if (tank <= 0 || total <= 0) {
+      work.textContent = "Tank and total flow must be above 0";
+      return;
+    } 
+    if (target >= tank * 1000) {
+      work.textContent = "The target must be below the tank concentration (" + (tank * 1000) + " ppb)";
+      return;
+    }
+    var gas = target * total / tank;
+    var dil = total - gas / 1000;
+    gasOut.textContent = gas.toFixed(2) + " sccm";
+    dilOut.textContent = dil.toFixed(3) + " Lpm";
+    gasOut.className = inRange(gas, num("gasMfc")) ? "out" : "out bad";
+    dilOut.className = inRange(dil, num("dilMfc")) ? "out" : "out bad";
+    work.textContent = target + " × " + total + " ÷ " + tank + " = " + gas.toFixed(2) + " sccm gas. " + total + " − " + (gas / 1000).toFixed(5) + " = " + dil.toFixed(3) + " Lpm dilution.";
+  }
+
+  fillPresets();
+</script>
+</body>
+</html>
