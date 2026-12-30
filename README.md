@@ -61,7 +61,7 @@ Leave it open online for about 10 seconds the first time. After that, the calcul
 
 ## AI usage disclosure
 
-This site and its documentation were created with the assistance of Claude (Anthropic) using prompts that asked it to write and revise the HTML, CSS and JavaScript for each tool from EPA regulations (40 CFR Parts 50 and 58), AirNow's public calculators, the eSIMS form layouts and excel spreadsheets; to design the test cases; and to draft the documentation. All calculations were checked by 431 documented test cases, and all code and information has been reviewed and edited for accuracy by Adam Woods.
+This site and its documentation were created with the assistance of Claude (Anthropic) using prompts that asked it to write and revise the HTML, CSS and JavaScript for each tool from EPA regulations (40 CFR Parts 50 and 58), AirNow's public calculators, the eSIMS form layouts and Excel spreadsheets; to design the test cases; and to draft the documentation. All calculations were checked by 431 documented test cases, and all code and information has been reviewed and edited for accuracy by Adam Woods.
 
 
 ## Sources
