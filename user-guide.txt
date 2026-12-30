@@ -1,5 +1,5 @@
 AIR QUALITY TOOLS - USER GUIDE
-Version 1.9 - December 28, 2026
+Version 1.9 - December 30, 2026
 Site: https://w00dsadam.github.io/Air_Quality_Tools/
 Maintained by: Adam Woods
 
@@ -47,7 +47,6 @@ If you need to...                                         Use
 Get the current hourly AQI from the last 12 hours of      NowCast
 PM2.5 or PM10
 
-Turn a PM2.5, PM10, ozone, SO2, CO or NO2 concentration   AQI
 into an AQI
 
 Find the overall AQI and which pollutant is driving it    AQI
@@ -55,6 +54,7 @@ Find the overall AQI and which pollutant is driving it    AQI
 Find the concentration of each pollutant that gives a     AQI to Concentration
 given AQI (for example, the PM2.5 level for AQI 101)
 
+Turn a PM2.5, PM10, ozone, SO2, CO or NO2 concentration   AQI
 Get an 8-hour ozone average from hourly readings          AQI (8-hour section)
 
 Convert solar radiation, flow, pressure, wind or          Units
@@ -657,7 +657,8 @@ Couldn't save on this device. Save a PDF     The browser blocks saving (for
 before closing.                              example, private browsing)
 Started a new form.                          The form and saved copy were
                                              cleared.
-                                             
+
+==============================================================================
 4e. PROBE RESIDENCE TIME (RESIDENCE.HTML)
 ==============================================================================
 
@@ -756,8 +757,6 @@ The target must be below the tank            The target is at or above the
 concentration (... ppb)                      tank; it can't be made
 Tank and total flow must be above 0          Tank or total flow is 0 or
                                              negative
-
-==============================================================================
 
 ==============================================================================
 5. USE CASES
@@ -926,7 +925,7 @@ and NO2 December 9, 2026; standard flow, difference / percent difference
 and GPT December 17, 2026; Field Check Forms December 21, 2026 (BAM-1020)
 and December 22 and 28, 2026 (T100, T400, met tower, BAM clock and Save as
 CSV); Residence Time and MFC December 30, 2026. To re-test by hand, type 
-any input below into the live page and
+any input below into the live page and compare.
 
 
 Comparison with AirNow's AQI to Concentration calculator (December 8, 2026):
