@@ -210,7 +210,7 @@
     <div class="fields">
       <div><label>Tank Conc (ppm)</Label><input id="bTank" type="number" oninput="calcBack()"></div>
       <div><label>Target Conc (ppb)</label><input id="bTarget" type="number" oninput="calcBack()"></div>
-      <div><labe>Total flow (Lpm)</label><input id="bTotal" type="number" oninput="calcBack()"></div>
+      <div><label>Total flow (Lpm)</label><input id="bTotal" type="number" oninput="calcBack()"></div>
     </div>
     <p>Gas flow: <span id="bGas" class="out"></span></p>
     <p>Dilution flow: <span id="bDil" class="out"></span></p>
@@ -292,7 +292,7 @@
       }
       var dilSccm = dil * 1000;
       if (gasHi != null && dilSccm + gasHi > 0) {
-        document.getElementById("thi" + i).textContent = parseFloat(dilSccm + gasHi);
+        document.getElementById("thi" + i).textContent = parseFloat((dilSccm + gasHi).toFixed(3));
         if (tank != null) {
           document.getElementById("hi" + i).textContent = (tank * gasHi / (dilSccm + gasHi) * 1000).toFixed(1);
         }
