@@ -14,6 +14,8 @@ Web calculators that apply EPA's Air Quality Index (AQI) rules the same way ever
 | [Unit Conversion](https://w00dsadam.github.io/Air_Quality_Tools/units.html) | Solar radiation, flow, standard flow (sccm/SLPM), pressure, wind speed and direction, temperature, actual-to-standard flow, and difference / percent difference checks (gas, sensors, BAM flow, temperature, pressure, solar, MFCs) |
 | [Gas Phase Titration](https://w00dsadam.github.io/Air_Quality_Tools/gpt.html) | Starting NO, NO2 made, converter efficiency, and the reaction chamber check for an NO2 calibration (40 CFR Part 50, Appendix F) |
 | [Field Check Forms](https://w00dsadam.github.io/Air_Quality_Tools/forms.html) | Offline BAM-1020, Teledyne T100 (SO2), Teledyne T400 (O3) and met tower checks that save as you type, and save a PDF or a CSV to upload into eSIMS |
+| [Probe Residence Time](https://w00dsadam.github.io/Air_Quality_Tools/residence.html) | Residence time from the probe through the manifold to up to six instruments, with up to three tubing diameters each, the 20 second limit, and the AIS equivalent length |
+| [Tank Concentrations vs MFC](https://w00dsadam.github.io/Air_Quality_Tools/mfc.html) | The concentration a calibrator makes from a cylinder at each MFC setting, or the gas and dilution flows for a target, with 10–90% range checks |
 | [Air Quality Map](https://w00dsadam.github.io/Air_Quality_Tools/map.html) | Idaho DEQ's live air monitoring map and ALERTWest cameras, shown inside the site |
 
 ## Install as an app (optional)
@@ -33,10 +35,11 @@ Leave it open online for about 10 seconds the first time. After that, the calcul
 
 ## How the tools were checked
 
-- **390 of 390 test cases pass.** Each one was run on the live pages and compared with an answer worked out separately from the EPA rules or exact unit definitions.
+- **431 of 431 test cases pass.** Each one was run on the live pages and compared with an answer worked out separately from the EPA rules or exact unit definitions.
 - **NowCast** matched AirNow on about 15,000 hours of PM2.5 data.
 - **AQI to Concentration:** every value it shows converts back to exactly the AQI entered, which was checked for all 2,958 AQI and pollutant combinations. It matches AirNow's AQI to Concentration calculator, except where AirNow's own number would give a lower AQI (see section 3a of the user guide).
 - **Field Check Forms:** the calculated boxes on all four forms were matched against values typed into eSIMS, including its rounding, cut-off decimals and signs, and the met tower form against a completed eSIMS form. Each form's CSV matches its eSIMS offline template and fills the form through eSIMS's Upload an Offline Form. The forms were tested with no connection.
+- **Residence Time and MFC:** both match the formulas in their agency spreadsheets. Residence Time uses exact π, so its times are about 0.05% higher than the sheet's.
 - **Difference / Percent Difference:** the MFC options match the MFC verification spreadsheet on every row checked, and the temperature and pressure options match the BAM calibration form.
 
 ## Limits
@@ -49,7 +52,7 @@ Leave it open online for about 10 seconds the first time. After that, the calcul
 | File | Purpose |
 |---|---|
 | `index.html` | Home page with links to every tool |
-| `nowcast.html`, `aqi.html`, `reverse.html`, `units.html`, `gpt.html`, `forms.html`, `map.html` | The tools |
+| `nowcast.html`, `aqi.html`, `reverse.html`, `units.html`, `gpt.html`, `forms.html`, `residence.html`, `mfc.html`, `map.html` | The tools |
 | `overview.html` | One-page summary for sharing |
 | `user-guide.txt` | Full instructions and test results |
 | `style.css`, `favicon.svg` | Shared styles and site icon |
@@ -58,7 +61,8 @@ Leave it open online for about 10 seconds the first time. After that, the calcul
 
 ## AI usage disclosure
 
-This site and its documentation were created with the assistance of Claude (Anthropic) using prompts that asked it to write and revise the HTML, CSS and JavaScript for each tool from EPA regulations (40 CFR Parts 50 and 58), AirNow's public calculators and the eSIMS form layouts; to design the test cases; and to draft the documentation. All calculations were checked by 390 documented test cases, and all code and information has been reviewed and edited for accuracy by Adam Woods.
+This site and its documentation were created with the assistance of Claude (Anthropic) using prompts that asked it to write and revise the HTML, CSS and JavaScript for each tool from EPA regulations (40 CFR Parts 50 and 58), AirNow's public calculators, the eSIMS form layouts and excel spreadsheets; to design the test cases; and to draft the documentation. All calculations were checked by 431 documented test cases, and all code and information has been reviewed and edited for accuracy by Adam Woods.
+
 
 ## Sources
 
