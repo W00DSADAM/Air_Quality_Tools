@@ -1520,8 +1520,8 @@
     }
 
   // ---------------- BAM-1020 Field Method -------------------
-      // As Found / As Left boxes in the checklist's order: [id, labe, As Found only?]
-      // The ids nd the same as the eSIMS method's, so the CSV can share bamStatusCsv.
+      // As Found / As Left boxes in the checklist's order: [id, label, As Found only?]
+      // The ids end the same as the eSIMS method's, so the CSV can share bamStatusCsv.
       var fieldStatus = [
       ["Conc", "Last Conc.", false],
       ["Flow", "Flow", false],
@@ -1538,7 +1538,7 @@
       ["FiltRh", "Filter RH", false],
       ["Tape", "Tape %", false]
     ];
-     // The checklist's maintenance boxes: [id, labe]
+     // The checklist's maintenance boxes: [id, label]
       var fieldMaint = [
       ["bfNozzle", "Clean Nozzle & Vane"],
       ["bfCapstan", "Clean Capstan Shaft"],
@@ -1556,15 +1556,15 @@
       // Build one As Found or As Left section. prefix is "bfaf" or "bfal".
       function buildFieldStatus(boxId, prefix, found) {
         var html = "";
-        var (i = 0; i < fieldStatus.length; i++) {
-          if (fieldstatus[i][2] && !found) { 
+        for (var i = 0; i < fieldStatus.length; i++) {
+          if (fieldStatus[i][2] && !found) { 
             continue;
           }
           var id = prefix + fieldStatus[i][0];
           html += '<div><label for="' + id + '">' + fieldStatus[i][1] + '</label><input id="' + id + '" type="text"></div>';
         }
         var last = found ? "Data Stop Time" : "Data Start Time";
-        html += '<div><labe for="' + prefix + 'Data">' + last + '</label><input id="' + prefix + 'Data" type="text"></div>';
+        html += '<div><label for="' + prefix + 'Data">' + last + '</label><input id="' + prefix + 'Data" type="text"></div>';
         document.getElementById(boxId).innerHTML = html;
       }
       // Build the maintenance checkboxes
@@ -1584,21 +1584,21 @@
         return document.getElementById(id).checked;
       }
       // As Left sensor value: Adjusted if it's filled in, otherwise the Sampler value 
-      funciton leftValue(sampId, adjId) {
+      function leftValue(sampId, adjId) {
       return (val(adjId) != "") ? val(adjId) : val(sampId);
       }
       // Work out every Field Method box
-      function calcBamField()
+      function calcBamField() {
       bamClock("bfClkSamp", "bfClkRef", "bfClkDiff");
-      underLimit("beLeakPre", "bfLeakPreOut" 1.0);
+      underLimit("bfLeakPre", "bfLeakPreOut", 1.0);
       underLimit("bfLeakPost", "bfLeakPostOut", 1.0);
       var t = num("bfShelter");
       if(t == null) {
         show("bfShelterOut", "", false);
       } else {
-        show(bfShelterOut", (t >= 0 && t<= 50) ? "Pass" : "Fail", t < 0 || t > 50);
+        show("bfShelterOut", (t >= 0 && t<= 50) ? "Pass" : "Fail", t < 0 || t > 50);
       }
-      var v = num ("bfPumpVAc");
+      var v = num("bfPumpVac");
       document.getElementById("bfPumpVac").className = (v != null && v < 21) ? "bad" : "";
 
       // Membrane / span: size of (Actual - Target) / Target x 100
@@ -1760,7 +1760,7 @@
       buildStatus("asLeft", "al", "Data Start");
       buildMaint();
       buildFieldStatus("bfFound", "bfaf", true);
-      buildFieldsStatus("bfLeft", "bfal", false);
+      buildFieldStatus("bfLeft", "bfal", false);
       buildFieldMaint();
       buildMet();
       buildReadings("sFound", "sf", t100Readings);
