@@ -178,7 +178,8 @@
 
     <div class="card no-print">
       <p><select id="formType" onchange="showForm()">
-       <option value="bam">BAM-1020 Monthly Check</option>
+       <option value="bam">BAM-1020 Monthly Check (eSIMS Method)</option>
+       <option value="bamField">BAM-1020 Monthly Check (Field Method)</option>
        <option value="t100">Teledyne T100 (SO2) Check</option>
        <option value="t400">Teledyne T400 (O3) Check</option>
        <option value="met"> Met Tower Check</option>
@@ -190,7 +191,7 @@
     </div>
     <div id="bamForm">
       <div class="card">
-        <h2>Monthly BAM Check</h2>
+        <h2>Monthly BAM Check (eSIMS Method)</h2>
         <div class="fields">
           <div><label for="hdrDate">Date &amp; Time</label><input id="hdrDate" type="datetime-local"></div>
           <div><label for="hdrSite">Site</label><input id="hdrSite" type="text"></div>
@@ -284,6 +285,83 @@
       <div class="card">
         <h2>As Left</h2>
         <div class="fields" id="asLeft"></div>
+      </div>
+    </div>
+    <div id="bfForm" style="dislplay: none;">
+      <div class="card">
+        <h2>Monthly BAM Check (Field Method)</h2>
+        <div class="fields">
+          <div><label for="bfDate">Date &amp; Time</label><input id="bfDate" type="datetime-local"></div>
+          <div><label for="bfSite">Site</label><input id="bfSite" type="text"></div>
+          <div><label for="bfInv">Inventory</label><input id="bfInv" type="text"></div>
+          <div><label for="bfTech">Technician</label><input id="bfTech" type="text"></div>
+          <div class="wide"><label for="bfRef">Reference Standard Device &amp; S/N</label><input id="bfRef" type="text"></div>
+        </div>
+      </div>
+      <div class="card">
+        <h2>As Found</h2>
+        <div class="fields" id=="bfFound"></div>
+      </div>
+      <div class="card">
+        <h2>Calibrations and Maintenance</h2>
+        <p><strong>Monitor Time</strong></p>
+        <table>
+          <tr><th>Sampler</th><th>Reference</th><th>Adjusted</th><th>Difference (±5 min)</th></tr>
+          <tr><td><input id="bfClkSamp" type="time" step="1"></td><td><input id="bfClkRef" type="time" step="1"></td><td><input id="bfClkAdj" type="time" step="1"></td><td><span class="out" id="bfClkDiff"></span></td></tr>
+        </table>
+        <p><strong>Leak Check (&lt; 1.0)</strong></p>
+        <table>
+         <tr><th>Pre Maint</th><th>Post Maint</th></tr>
+         <tr><td><input id="bfLeakPre" type="number"></td><td><input id="bfLeakPost" type="number"></td></tr>
+         <tr><td><span class="out" id="bfLeakPreOut"></span></td><td><span class="out" id="bfLeakPostOut"></span></td></tr>  
+        </table>
+        <div class="fields">
+          <div><label for="bfShelter">Shelter Temp (0 to 50 °C)</label><input id="bfShelter" type="number"> <span class="out" id="bfShelterOut"></span></div>
+          <div><label for="bfSmartHeater">Smart Heater</label><input id="bfSmartHeater" type="text"></div>
+          <div><label for="bfPumpVac">Pump Vac (≥ 21)</label><input id="bfPumpVac" type="number"></div>
+        </div>
+        <p><strong>Membrane / Span (&lt; 5%)</strong></p>
+        <table>
+          <tr><th>Target</th><th>Actual</th><th>% Diff</th><th>Cleaned</th></tr>
+          <tr><td><input id="bfMemTarget" type="number"></td><td><input id="bfMemActual" type="number"></td><td><span class="out" id="bfMemDiff"></span></td><td><input id="bfMemCleaned" type="checkbox"></td></tr>
+        </table>
+        <div id="bfMaint"></div>
+      </div>
+      <div class="card">
+        <h2>Temperature and Pressure Sensors</h2>
+        <table>
+          <tr><th></th><th>Sampler</th><th>Reference</th><th>Adjusted</th><th>Diff Found</th><th>Diff Left</th></tr>
+          <tr><th>Temp (&lt; ±2.1 °C)</th><td><input id="bfTempSamp" type="number"></td><td><input id="bfTempRef" type="number"></td><td><input id="bfTempAdj" type="number"></td><td><span class="out" id="bfTempDiffF"></span></td><td><span class="out" id="bfTempDiffL"></span></td></tr>
+          <tr><th>Pressure (&lt; ±10.1 mmHg)</th><td><input id="bfPresSamp" type="number"></td><td><input id="bfPresRef" type="number"></td><td><input id="bfPresAdj" type="number"></td><td><span class="out" id="bfPresDiffF"></span></td><td><span class="out" id="bfPresDiffL"></span></td></tr>
+        </table>
+        <p class="note">As Left uses Adjusted if it's filled in, otherwise the Sampler value. The Reference is used for both.</p>
+      </div>
+      <div class="card">
+        <h2>Initial Flow (16.7 LPM)</h2>
+        <table>
+          <tr><th>Sampler</th><th>Reference</th><th>Calib Needed? (16.1–17.3)</th><th>% Diff (&lt; ±4.1%)</th><th>Design Value % Diff (&lt; ±5.1%)</th></tr>
+          <tr><td><input id="bfFlowSamp" type="number"></td><td><input id="bfFlowRef" type="number"></td><td><span class="out" id="bfCalibNeeded"></span></td><td><span class="out" id="bfFlowPd"></span></td><td><span class="out" id="bfFlowDv"></span></td></tr>
+        </table>
+      </div>
+      <div class="card">
+        <h2>Flow Calibration (LPM)</h2>
+        <table>
+          <tr><th>Sampler</th><th>Reference</th><th>Adjusted?</th><th>Calibrated Value</th></tr>
+          <tr><td><input id="bfCal1Samp" type="number"></td><td><input id="bfCal1Ref" type="number"></td><td><input id="bfCal1Adj" type="checkbox"></td><td><input id="bfCal1Val" type="number"></td></tr>
+          <tr><td><input id="bfCal2Samp" type="number"></td><td><input id="bfCal2Ref" type="number"></td><td><input id="bfCal2Adj" type="checkbox"></td><td><input id="bfCal2Val" type="number"></td></tr>
+          <tr><td><input id="bfCal3Samp" type="number"></td><td><input id="bfCal3Ref" type="number"></td><td><input id="bfCal3Adj" type="checkbox"></td><td><input id="bfCal3Val" type="number"></td></tr>
+        </table>
+        <p>Final flow check (third row): % Diff <span class="out" id="bfFinalPd"></span> &nbsp; Design Value % Diff <span class="out" id="bfFinalDv"></span></p>
+        <p class="note">The third row is sent to eSIMS as the final flow verification.</p>
+      </div>
+      <div class="card">
+        <h2>As Left</h2>
+        <div class="fields" id="bfLeft"></div>
+      </div>
+      <div class="card">
+        <h2>Comments</h2>
+        <textarea id="bfComments"></textarea>
+        <p class="note">Items with no eSIMS box (alarms since last visit, adjusted monitor time, membrane / span numbers, A/C filter) are added to these comments in the CSV.</p>
       </div>
     </div>
     <div id="metForm" style="display: none;">
