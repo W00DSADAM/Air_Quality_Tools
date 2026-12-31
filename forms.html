@@ -760,6 +760,7 @@
       }
       bamClock("clkSampMon", "clkRefMon", "clkDiffMon");
       bamClock("clkSampLog", "clkRefLog", "clkDiffLog");
+      calcBamField();
       calcMet();
       calcT100();
       calcT400();
@@ -1147,7 +1148,8 @@
 }
   // The forms on this page: which part of the page, where it's saved, and its PDF name
       var forms = {
-        bam: { div: "bamForm", key: "aqForm-bam", title: "BAM Monthly Check", site: "hdrSite", date: "hdrDate", csv: bamCsvRows },
+        bam: { div: "bamForm", key: "aqForm-bam", title: "BAM Monthly Check (eSIMS Method)", site: "hdrSite", date: "hdrDate", csv: bamCsvRows },
+        bamField: { div: "bfForm", key: "aqForm-bamField", title: "BAM Monthly Check (Field Method)", site: "bfSite", date: "bfDate", csv: bamFieldCsvRows },
         met: {div: "metForm", key: "aqForm-met", title: "Met Tower Check", site: "mhSite", date: "mhDate", csv: metCsvRows },
         t100: { div: "t100Form", key: "aqForm-t100", title: "T100 SO2 Check", site: "shSite", date: "shDate", csv: t100CsvRows },
         t400: { div: "t400Form", key: "aqForm-t400", title: "T400 O3 Check", site: "ohSite", date: "ohDate", csv: t400CsvRows}
@@ -1517,7 +1519,216 @@
       return text;
     }
 
-    // Save as CSV: build the picked form's rows and download them as a file
+  // ---------------- BAM-1020 Field Method -------------------
+      // As Found / As Left boxes in the checklist's order: [id, labe, As Found only?]
+      // The ids nd the same as the eSIMS method's, so the CSV can share bamStatusCsv.
+      var fieldStatus = [
+      ["Conc", "Last Conc.", false],
+      ["Flow", "Flow", false],
+      ["AmbP", "Amb. BP", false],
+      ["FiltT", "Filter Temp", false],
+      ["FiltDesc", "Filter Description", true],
+      ["Status", "Status", false],
+      ["Span", "Last Span (M)", false],
+      ["TapeP", "Tape BP", false],
+      ["Heater", "Heater", false],
+      ["Alarms", "Alarms Since Last Visit", true],
+      ["Alarm", "Alarm", false],
+      ["AmbT", "Amb. Temp", false],
+      ["FiltRh", "Filter RH", false],
+      ["Tape", "Tape %", false]
+    ];
+     // The checklist's maintenance boxes: [id, labe]
+      var fieldMaint = [
+      ["bfNozzle", "Clean Nozzle & Vane"],
+      ["bfCapstan", "Clean Capstan Shaft"],
+      ["bfPinch", "Clean Pinch Rollers"],
+      ["bfPm10", "Clean PM10 Inlet"],
+      ["bfCyclone", "Clean PM2.5 Cyclone"],
+      ["bfBug", "Clean Bug Screen"],
+      ["bfDrip", "Clean Drip Jar"],
+      ["bfReel", "Inspect Reel Tension"],
+      ["bfReplace", "Replace Filter Tape"],
+      ["bfSpots", "Inspect particle spots"],
+      ["bfSelfTest", "Run Self-Test"],
+      ["bfAcFilter", "Check A/C filter, change as needed"]
+    ];
+      // Build one As Found or As Left section. prefix is "bfaf" or "bfal".
+      function buildFieldStatus(boxId, prefix, found) {
+        var html = "";
+        var (i = 0; i < fieldStatus.length; i++) {
+          if (fieldstatus[i][2] && !found) { 
+            continue;
+          }
+          var id = prefix + fieldStatus[i][0];
+          html += '<div><label for="' + id + '">' + fieldStatus[i][1] + '</label><input id="' + id + '" type="text"></div>';
+        }
+        var last = found ? "Data Stop Time" : "Data Start Time";
+        html += '<div><labe for="' + prefix + 'Data">' + last + '</label><input id="' + prefix + 'Data" type="text"></div>';
+        document.getElementById(boxId).innerHTML = html;
+      }
+      // Build the maintenance checkboxes
+      function buildFieldMaint() {
+        var html = "";
+        for (var i = 0; i < fieldMaint.length; i++) { 
+          html += '<label class="check"><input id="' + fieldMaint[i][0] + '" type="checkbox"> ' + fieldMaint[i][1] + '</label>';
+        }
+        document.getElementById("bfMaint").innerHTML = html;
+      }
+      // A box's text, or "" if it's blank
+      function val(id) { 
+        return document.getElementById(id).value;
+      }
+      // Is a checkbox ticked?
+      function ticked(id) {
+        return document.getElementById(id).checked;
+      }
+      // As Left sensor value: Adjusted if it's filled in, otherwise the Sampler value 
+      funciton leftValue(sampId, adjId) {
+      return (val(adjId) != "") ? val(adjId) : val(sampId);
+      }
+      // Work out every Field Method box
+      function calcBamField()
+      bamClock("bfClkSamp", "bfClkRef", "bfClkDiff");
+      underLimit("beLeakPre", "bfLeakPreOut" 1.0);
+      underLimit("bfLeakPost", "bfLeakPostOut", 1.0);
+      var t = num("bfShelter");
+      if(t == null) {
+        show("bfShelterOut", "", false);
+      } else {
+        show(bfShelterOut", (t >= 0 && t<= 50) ? "Pass" : "Fail", t < 0 || t > 50);
+      }
+      var v = num ("bfPumpVAc");
+      document.getElementById("bfPumpVac").className = (v != null && v < 21) ? "bad" : "";
+
+      // Membrane / span: size of (Actual - Target) / Target x 100
+      var target = num("bfMemTarget");
+      var actual = num("bfMemActual");
+      if (target == null || actual == null || target == 0) {
+        show("bfMemDiff", "", false);
+      } else {
+        var m = round2(Math.abs((actual - target) / target * 100));
+        show("bfMemDiff", m.toFixed(2), m >= 5);
+      }
+
+      // Temperature and pressure: Found = Sampler vs Ref, Left = As Left vs Ref
+      sensorDiff("bfTempSamp", "bfTempRef", "bfTempDiffF", 2.1);
+      sensorDiff("bfPresSamp", "bfPresRef", "bfPresDiffF", 10.1);
+      showLeftDiff("bfTempSamp", "bfTempAdj", "bfTempRef", "bfTempDiffL", 2.1);
+      showLeftDiff("bfPresSamp", "bfPresAdj", "bfPresRef", "bfPresDiffL", 10.1);
+
+      // Initial flow: calibration needed if the reference is outside 16.1-17.3
+      flowCheck("bfFlowSamp", "bfFlowRef", "bfFlowPd", "bfFlowDv");
+      var ref = num("bfFlowRef");
+      if (ref == null) {
+        show("bfCalibNeeded", "", false);
+      } else {
+        var need = (ref < 16.1 || ref > 17.3);
+        show("bfCalibNeeded", need ? "Yes" : "No", need);
+      }
+      // Final check: the third calibration row
+      flowCheck("bfCal3Samp", "bfCal3Ref", "bfFinalPd", "bfFinalDv");
+    }
+    // Diff Left for a sensor, using Adjusted if it's filled in
+    function showLeftDiff(sampId, adjId, refId, outId, limit) {
+      var left = leftValue(sampId, adjId);
+      var ref = num(refId);
+      if (left == "" || ref == null) {
+        show(outId, "", false);
+        return;
+      }
+      var diff = parseFloat(Math.abs(parseFloat(left) - ref).toFixed(2));
+      show(outId, diff.toFixed(2), diff >= limit);
+    }
+    // The Comments sent to eSIMS: the typed comments plus anything with no eSIMS box
+    function fieldComments() {
+      var parts = [];
+      if (val("bfComments") != "") { parts.push(val("bfComments")); }
+      if (val("bfafAlarms") != "") { parts.push("Alarms since last visit: " + val("bfafAlarms")); }
+      if (val("bfClkAdj") != "") { parts.push("Monitor time adjusted to " + val("bfClkAdj")); }
+      if (val("bfMemTarget") != "" || val("bfMemActual") != "") {
+        parts.push("Membrane/span target " + val("bfMemTarget") + ", actual " + val("bfMemActual") + (ticked("bfMemCleaned") ? ", cleaned" : ""));
+      }
+      if (ticked("bfCapstan") != ticked("bfPinch")) {
+        parts.push(ticked("bfCapstan") ? "Cleaned capstan shaft only" : "Cleaned pinch rollers only");
+      }
+      if (ticked("bfAcFilter")) { parts.push("Checked A/C filter"); }
+      return parts.join("; ");
+    }
+    // Field Method values for the eSIMS rows between As Found and As Left,
+    // by eSIMS ID. An ID that isn't listed is sent blank.
+    function fieldMidValues() {
+      var cal3 = (val("bfCal3Samp") != "" || val("bfCal3Ref") != "");
+      return {
+        BAMTempFound: val("bfTempSamp"),
+        RefTempFound: val("bfTempRef"),
+        BAMTempLeft: leftValue("bfTempSamp", "bfTempAdj"),
+        RefTempLeft: val("bfTempRef"),
+        BAMPresFound: val("bfPresSamp"),
+        RefPresFound: val("bfPresRef"),
+        BAMPresLeft: leftValue("bfPresSamp", "bfPresAdj"),
+        RefPresLeft: val("bfPresRef"),
+        InitialFlowVerBAM: val("bfFlowSamp"),
+        InitialFlowVerRef: val("bfFlowRef"),
+        FlowCalSetPt1: val("bfCal1Samp"), FlowCalRef1: val("bfCal1Ref"), FlowCalRef1Check: ticked("bfCal1Adj"), CalValSetPt1: val("bfCal1Val"),
+        FlowCalSetPt2: val("bfCal2Samp"), FlowCalRef2: val("bfCal2Ref"), FlowCalRef2Check: ticked("bfCal2Adj"), CalValSetPt2: val("bfCal2Val"),
+        FlowCalSetPt3: val("bfCal3Samp"), FlowCalRef3: val("bfCal3Ref"), FlowCalRef3Check: ticked("bfCal3Adj"), CalValSetPt3: val("bfCal3Val"),
+        FinalFlowVerBAM: cal3 ? val("bfCal3Samp") : "",
+        FinalFlowVerRef: cal3 ? val("bfCal3Ref") : "",
+        LeakCheckFound: val("bfLeakPre"),
+        LeakCheckLeft: val("bfLeakPost"),
+        EnclosureTemp: val("bfShelter"),
+        SamplerMonitorTime: val("bfClkSamp"),
+        ReferenceMonitorTime: val("bfClkRef"),
+        Comments: fieldComments(),
+        checkbox1: ticked("bfNozzle"),
+        checkbox2: ticked("bfCapstan") && ticked("bfPinch"),
+        checkbox3: ticked("bfPm10"),
+        checkbox4: ticked("bfCyclone"),
+        ShelterTemperature: val("bfShelter"),
+        heater: val("bfSmartHeater"),
+        checkbox10: ticked("bfDrip"),
+        checkbox11: ticked("bfBug"),
+        checkbox12: ticked("bfReel"),
+        checkbox13: ticked("bfSpots"),
+        checkbox14: val("bfMemActual") != "",
+        CleanNozzleAndVane: ticked("bfNozzle"),
+        ReplaceTape: ticked("bfReplace"),
+        RunSelfTest: ticked("bfSelfTest"),
+        pumpVacuumFound: val("bfPumpVac")
+      };
+    }
+    // The Field Method rows: the same eSIMS IDs, in the same order, as the eSIMS Method
+    function bamFieldCsvRows() {
+      var rows = [["Input", "Type", "Report Parameters", "Values", "Notes"]];
+      // As Found: boxes the Field Method doesn't have (like Comments) are sent blank
+      for (var i = 0; i < bamStatusCsv.length; i++) {
+        var r = bamStatusCsv[i];
+        var id = "bfaf" + r[0];
+        rows.push(boxRow(r[1] + " As Found", "Text", r[2] + "AsFound", document.getElementById(id) ? id : null));
+      }
+      rows.push(boxRow("Data Stop", "Text", "DataStop", "bfafData"));
+      // The middle rows, looked up by eSIMS ID
+      var values = fieldMidValues();
+      for (var i = 0; i < bamMidCsv.length; i++) {
+        var m = bamMidCsv[i];
+        var v = values[m[2]];
+        if (m[1] == "Checkbox") {
+          rows.push([m[0], "Checkbox", m[2], v ? "Y" : "N", "(Y/N)"]);
+        } else {
+          rows.push([m[0], "Text", m[2], (v == null) ? "" : v, ""]);
+        }
+      }
+      // As Left
+      for (var i = 0; i < bamStatusCsv.length; i++) {
+        var r = bamStatusCsv[i];
+        var id = "bfal" + r[0];
+        rows.push(boxRow(r[1] + " As Left", "Text", r[2] + "AsLeft", document.getElementById(id) ? id : null));
+      }
+      rows.push(boxRow("Data Start", "Text", "DataStart", "bfalData"));
+      return rows;
+    }
+      // Save as CSV: build the picked form's rows and download them as a file
     function saveCsv() {
       var f = current();
       if (f.csv == null) {
@@ -1548,6 +1759,9 @@
       buildStatus("asFound", "af", "Data Stop");
       buildStatus("asLeft", "al", "Data Start");
       buildMaint();
+      buildFieldStatus("bfFound", "bfaf", true);
+      buildFieldsStatus("bfLeft", "bfal", false);
+      buildFieldMaint();
       buildMet();
       buildReadings("sFound", "sf", t100Readings);
       buildReadings("sLeft", "sl", t100Readings);
